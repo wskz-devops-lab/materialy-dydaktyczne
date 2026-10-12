@@ -1,40 +1,40 @@
-# Witamy w Bazie Wiedzy DevOps & Virtualization Lab
+# Baza Wiedzy DevOps & Virtualization Lab
 
 **Wyższa Szkoła Kształcenia Zawodowego (WSKZ)**  
-*Otwarte materiały inżynierskie, scenariusze wdrożeniowe i dokumentacja laboratoryjna.*
+*Materiały inżynierskie, scenariusze wdrożeniowe i dokumentacja laboratoryjna.*
 
 ---
 
-## 🎯 Cel Portalu Wiedzy
+## Cel i Przeznaczenie Portalu
 
-Niniejszy portal jest centralnym repozytorium materiałów dydaktycznych i badawczych dla członków Koła Naukowego. Został zaprojektowany w myśl paradygmatu **Docs-as-Code** — dokumentacja jest wersjonowana, czytelna bezpośrednio w repozytorium Git oraz automatycznie publikowana w formie interaktywnej strony internetowej.
+Niniejszy portal stanowi centralne repozytorium dokumentacji technicznej dla członków Koła Naukowego. Został przygotowany zgodnie z paradygmatem **Docs-as-Code** — treść jest wersjonowana w systemie kontroli wersji Git, sformatowana w składni Markdown i automatycznie kompilowana do postaci statycznej witryny internetowej.
 
-!!! tip "Dla kogo są te materiały?"
-    Materiały zostały przygotowane z myślą zarówno o osobach stawiających pierwsze kroki w Linuksie i wirtualizacji, jak i o studentach poszukujących zaawansowanych wyzwań z zakresu orkiestracji, klastrów wysokiej dostępności (HA) czy lokalnych serwerów sztucznej inteligencji.
+!!! note "Zakres merytoryczny"
+    Materiały obejmują zagadnienia od podstaw administracji systemami Linux i wirtualizacji po zaawansowane scenariusze klastrowe, orkiestrację usług oraz wdrażanie lokalnych modeli sztucznej inteligencji.
 
 ---
 
-## 🗺️ Mapa Sekcji
+## Struktura Dokumentacji
 
 ```mermaid
 graph LR
     A[Start] --> B[Wymagania i Środowisko Minimalne]
     B --> C[Ścieżka Praktyczna]
-    C --> D[Projekty 1-5: Wirtualizacja, Docker, CI/CD]
-    C --> E[Projekty Zaawansowane: K8s, AI, Hardening]
-    D --> F[Własne Portfolio Inżynierskie]
+    C --> D[Projekty 1-5: Wirtualizacja, Konteneryzacja, CI/CD]
+    C --> E[Projekty Zaawansowane: Orkiestracja, AI, Bezpieczeństwo]
+    D --> F[Portfolio Inżynierskie]
     E --> F
 ```
 
-1. **[Pakiet Startowy](./start/wymagania.md)** — wymagania sprzętowe, konfiguracja terminala i zestaw narzędzi minimalnych.
-2. **[Katalog Projektów (1–16)](./projekty/katalog-projektow-1-16.md)** — pełna lista propozycji projektowych obejmująca wirtualizację, sieci, konteneryzację, serwery AI oraz cyberbezpieczeństwo.
-3. **[Przewodnik Technologii](./przewodnik/poradnik-devops-lab.md)** — przekrojowy podręcznik systemów operacyjnych, narzędzi DevOps i dobrych praktyk.
+1. **[Pakiet Startowy](./start/wymagania.md):** Wymagania sprzętowe, konfiguracja stacji roboczej oraz zestaw narzędzi podstawowych.
+2. **[Katalog Projektów (1–16)](./projekty/katalog-projektow-1-16.md):** Wykaz zagadnień projektowych obejmujący wirtualizację KVM, sieci nakładkowe, orkiestrację oraz audyty bezpieczeństwa.
+3. **[Przewodnik Technologii](./przewodnik/poradnik-devops-lab.md):** Podręcznik inżynierski omawiający architekturę systemów operacyjnych i narzędzi DevOps.
 
 ---
 
-## 🛠️ Jak korzystać z materiałów?
+## Metodyka Opracowania Projektów
 
-Każdy z projektów laboratoryjnych łączy trzy warstwy:
-* **Uzasadnienie biznesowo-inżynierskie:** Dlaczego firmy i zespoły badawcze wdrażają dane rozwiązanie.
-* **Procedurę wdrożenia krok po kroku:** Gotowe, sprawdzone komendy z objaśnieniem parametrów.
-* **Kryteria sukcesu i weryfikację:** Wskazówki, jak upewnić się, że usługa działa poprawnie i bezpiecznie.
+Każdy projekt laboratoryjny w bazie wiedzy składa się z trzech spójnych modułów:
+1. **Kontekst inżynieryjno-biznesowy:** Uzasadnienie stosowania danej technologii w środowiskach produkcyjnych.
+2. **Procedura wdrożeniowa krok po kroku:** Zestaw zweryfikowanych poleceń wraz ze szczegółowym omówieniem flag i plików konfiguracyjnych.
+3. **Kryteria walidacji i weryfikacji:** Metody testowania poprawnego działania, odporności na awarie i podstawowych metryk wydajnościowych.

@@ -1,20 +1,30 @@
-# Materiały Dydaktyczne i Baza Wiedzy Koła WSKZ
+# Materiały Dydaktyczne i Baza Wiedzy — DevOps & Virtualization Lab (WSKZ)
 
-Repozytorium zawierające materiały dydaktyczne, instrukcje instalacji oraz karty projektów laboratoryjnych (1–16).
-Zbudowane w oparciu o **MkDocs Material** w języku polskim.
+Repozytorium zawiera dokumentację techniczną, instrukcje wdrożeniowe oraz karty projektów laboratoryjnych (1–16) Koła Naukowego WSKZ.
+Projekt prowadzony jest w modelu Docs-as-Code z wykorzystaniem generatora **MkDocs** oraz motywu **Material for MkDocs**.
 
-## Uruchomienie lokalnego serwera dokumentacji:
+## Uruchomienie lokalnego serwera podglądu
+
+Do uruchomienia lokalnego środowiska dokumentacji wymagane jest środowisko Python 3.10+:
 
 ```bash
-# Instalacja zależności (opcjonalnie w venv)
+# Instalacja zależności
 pip install mkdocs-material
 
-# Uruchomienie podglądu na żywo
+# Uruchomienie lokalnego serwera deweloperskiego
 mkdocs serve
 ```
 
-Dokumentacja dostępna pod adresem: `http://127.0.0.1:8000/`.
-Publikacja na GitHub Pages:
+Po uruchomieniu witryna dostępna jest pod adresem: `http://127.0.0.1:8000/`.
+
+## Publikacja dokumentacji
+
+Budowanie wersji statycznej:
+```bash
+mkdocs build
+```
+
+Bezpośrednia publikacja na gałąź `gh-pages`:
 ```bash
 mkdocs gh-deploy
 ```
