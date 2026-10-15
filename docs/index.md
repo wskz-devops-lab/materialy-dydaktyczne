@@ -28,7 +28,10 @@ graph LR
 
 1. **[Pakiet Startowy](./start/wymagania.md):** Wymagania sprzętowe, konfiguracja stacji roboczej oraz zestaw narzędzi podstawowych.
 2. **[Katalog Projektów (1–16)](./projekty/katalog-projektow-1-16.md):** Wykaz zagadnień projektowych obejmujący wirtualizację KVM, sieci nakładkowe, orkiestrację oraz audyty bezpieczeństwa.
-3. **[Przewodnik Technologii](./przewodnik/poradnik-devops-lab.md):** Podręcznik inżynierski omawiający architekturę systemów operacyjnych i narzędzi DevOps.
+3. **Przewodniki Inżynierskie:**
+   * **[Wirtualizacja Ręczna (Proxmox VE i OpenNebula)](./przewodnik/reczna-wirtualizacja-proxmox-i-opennebula.md):** Krok po kroku tworzenie kontenerów LXC/Podman, maszyn KVM, wzorców bazowych i samokopiujących się szablonów (**Linked Clones / Copy-on-Write**).
+   * **[Architektura IaC (Ansible i Terraform)](./przewodnik/automatyzacja-ansible-i-terraform.md):** Założenia automatyzacji, zwalczanie dryfu konfiguracyjnego, model 4-warstwowy i automatyczna ocena prac studentów.
+   * **[Kompendium Technologii](./przewodnik/poradnik-devops-lab.md):** Podręcznik inżynierski omawiający architekturę systemów operacyjnych i narzędzi DevOps.
 
 ---
 
