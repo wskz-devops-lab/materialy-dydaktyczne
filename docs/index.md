@@ -31,6 +31,10 @@ graph LR
 3. **Przewodniki Inżynierskie:**
    * **[Wirtualizacja Ręczna (Proxmox VE i OpenNebula)](./przewodnik/reczna-wirtualizacja-proxmox-i-opennebula.md):** Krok po kroku tworzenie kontenerów LXC/Podman, maszyn KVM, wzorców bazowych i samokopiujących się szablonów (**Linked Clones / Copy-on-Write**).
    * **[Architektura IaC (Ansible i Terraform)](./przewodnik/automatyzacja-ansible-i-terraform.md):** Założenia automatyzacji, zwalczanie dryfu konfiguracyjnego, model 4-warstwowy i automatyczna ocena prac studentów.
+   * **[Klastry, Quorum i Storage Masowy](./przewodnik/architektura-klastrow-i-pamieci-masowej.md):** Corosync, Split-brain, Ceph HCI vs ZFS ARC, sieci SDN (VLAN/VXLAN).
+   * **[Akceleracja AI i GPU Passthrough](./przewodnik/akceleracja-ai-i-gpu-passthrough.md):** VFIO, IOMMU groups, izolacja GPU dla maszyn wirtualnych z Ollama i vLLM.
+   * **[Red Teaming i Bezpieczeństwo](./przewodnik/bezpieczenstwo-wirtualizacji-i-red-teaming.md):** Escape pod kontenerów, inspekcja socketów Docker/LXD, audyty CIS Benchmark.
+   * **[Integracja Komunikatora (Zulip + GitHub)](./przewodnik/integracja-zulip-github.md):** Powiadomienia o commitach, pull requestach i nowych repozytoriach na wybranym kanale.
    * **[Kompendium Technologii](./przewodnik/poradnik-devops-lab.md):** Podręcznik inżynierski omawiający architekturę systemów operacyjnych i narzędzi DevOps.
 
 ---

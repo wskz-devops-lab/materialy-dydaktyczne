@@ -65,7 +65,15 @@ nav:
       - Projekt 3 — Automatyzacja CI/CD: projekty/projekt-03-cicd.md
       - Projekt 4 — Prywatna Chmura: projekty/projekt-04-prywatna-chmura.md
       - Projekt 5 — System Backupu: projekty/projekt-05-backup.md
+      - Projekt 6 — Suwerenna Chmura OpenNebula: projekty/projekt-06-suwerenna-chmura-opennebula.md
+      - Projekt 7 — Klaster i Wirtualizacja Proxmox VE: projekty/projekt-07-architektura-klastra-proxmox.md
+      - Projekt 11 — Serwer AI i Akceleracja GPU: projekty/projekt-11-serwer-ai-i-gpu-passthrough.md
+      - Projekt 16 — Audyt Bezpieczeństwa Red Teaming: projekty/projekt-16-red-teaming-i-audyt-bezpieczenstwa.md
   - Przewodniki Inżynierskie:
       - Wirtualizacja Ręczna (Proxmox i OpenNebula): przewodnik/reczna-wirtualizacja-proxmox-i-opennebula.md
       - Architektura IaC (Ansible i Terraform): przewodnik/automatyzacja-ansible-i-terraform.md
+      - Klastry, Pamięć Masowa i SDN: przewodnik/architektura-klastrow-i-pamieci-masowej.md
+      - Akceleracja AI i GPU Passthrough: przewodnik/akceleracja-ai-i-gpu-passthrough.md
+      - Bezpieczeństwo Wirtualizacji i Red Teaming: przewodnik/bezpieczenstwo-wirtualizacji-i-red-teaming.md
+      - Integracja Zulip z GitHubem: przewodnik/integracja-zulip-github.md
       - Kompendium Technologii: przewodnik/poradnik-devops-lab.md
