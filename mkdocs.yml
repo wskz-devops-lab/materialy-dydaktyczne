@@ -67,7 +67,10 @@ nav:
       - Projekt 5 — System Backupu: projekty/projekt-05-backup.md
       - Projekt 6 — Suwerenna Chmura OpenNebula: projekty/projekt-06-suwerenna-chmura-opennebula.md
       - Projekt 7 — Klaster i Wirtualizacja Proxmox VE: projekty/projekt-07-architektura-klastra-proxmox.md
+      - Projekt 8 — Klaster Kubernetes (K3s) i GitOps: projekty/projekt-08-klaster-k8s-k3s-gitops.md
+      - Projekt 9 — Monitoring i Obserwowalność (DCGM & Green IT): projekty/projekt-09-monitoring-i-obserwowalnosc.md
       - Projekt 11 — Serwer AI i Akceleracja GPU: projekty/projekt-11-serwer-ai-i-gpu-passthrough.md
+      - Projekt 12 — Rozproszony Klaster GPU AI (Campus Gateway): projekty/projekt-12-rozproszony-klaster-gpu-ai.md
       - Projekt 16 — Audyt Bezpieczeństwa Red Teaming: projekty/projekt-16-red-teaming-i-audyt-bezpieczenstwa.md
   - Przewodniki Inżynierskie:
       - Wirtualizacja Ręczna (Proxmox i OpenNebula): przewodnik/reczna-wirtualizacja-proxmox-i-opennebula.md
