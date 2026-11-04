@@ -5,14 +5,14 @@ Prowadzący: Przemysław Żarnecki · Wersja: 1.0
 
 ---
 
-## 1. Kontekst Inżynieryjny i Cel Projektu
+## 1. Cel i Założenia Projektu
 
-Proxmox Virtual Environment (VE) to jeden z najchętniej wdrażanych systemów hiperwizorów w sektorze akademickim, małych centrach danych oraz w laboratoriach badawczo-rozwojowych.  
-Łączy w sobie dwa światy wirtualizacji:
+Proxmox Virtual Environment (VE) to jeden z najchętniej wdrażanych systemów hiperwizorów w edukacji, serwerowniach uczelnianych oraz małych i średnich firmach.  
+Łączy w sobie dwa kluczowe podejścia do wirtualizacji:
 1. **Maszyny Wirtualne KVM:** Pełna izolacja sprzętowa dla systemów Windows, Linux i BSD.
 2. **Kontenery Systemowe LXC:** Niezwykle lekka wirtualizacja systemowa zużywająca minimalne zasoby pamięci RAM, idealna pod bazy danych, proxy i mikroserwisy.
 
-Celem Projektu 7 jest zaprojektowanie i wdrożenie **uniwersalnej architektury serwerowej na Proxmox VE (Track A)**, która łączy wirtualizację maszyn KVM, konteneryzację LXC z zagnieżdżonym środowiskiem kontenerowym (**`nesting=1` pod Dockera/k3s**), bezpieczne sieci mostkowane oraz pełną automatyzację za pomocą **Ansible i Terraform**.
+Celem Projektu 7 jest zaprojektowanie i wdrożenie **praktycznej architektury serwerowej na Proxmox VE (Track A)**, która łączy wirtualizację maszyn KVM, konteneryzację LXC z zagnieżdżonym środowiskiem kontenerowym (**`nesting=1` pod Dockera/k3s**), bezpieczne sieci mostkowane, bezprzerwowe aktualizacje węzłów (Rolling Upgrade) oraz pełną automatyzację za pomocą **Ansible i Terraform**.
 
 ---
 
@@ -111,13 +111,33 @@ tofu init
 tofu apply -auto-approve
 ```
 
+### Krok 5 — Zarządzanie na Żądanie (Wygoda dla Laptopa Studenta)
+Węzły Proxmox uruchamiane lokalnie na stacji roboczej nie muszą działać w tle non-stop:
+```bash
+# Sprawdzenie stanu i wyłączenie autostartu
+./zarzadzaj_labem_proxmox.sh status
+./zarzadzaj_labem_proxmox.sh disable-autostart
+
+# Uruchomienie klastra przed zajęciami
+./zarzadzaj_labem_proxmox.sh start
+
+# Wykonanie migawki (snapshotu) przed eksperymentami
+./zarzadzaj_labem_proxmox.sh snapshot przed-warsztatami
+```
+
+### Krok 6 — Bezprzerwowe Aktualizacje Klastra (Rolling Upgrade)
+W produkcyjnym klastrze węzły aktualizujemy bez wyłączania maszyn studentów:
+1. Playbook `05_zabezpieczenie_i_hardening_hosta.yml` konfiguruje synchronizację czasu Chrony NTP oraz optymalizuje parametry jądra (`sysctl`).
+2. Playbook `06_aktualizacja_klastra_w_locie.yml` migruje aktywne maszyny na drugi węzeł (`live migration`), aktualizuje pakiety Debiana/PVE, restartuje węzeł i czeka na ustabilizowanie kworum klastra Corosync.
+
 ---
 
 ## 4. Kryteria Zaliczenia i Prezentacja
 
-Podczas demonstracji technicznej student prezentuje:
+Podczas demonstracji student prezentuje:
 1. Działający panel Web UI Proxmox VE (`:8006`) z poprawnym stanem klastra i magazynów danych.
 2. Działający kontener LXC z aktywnym daemonem Dockera w środku (demonstracja `docker run -d -p 80:80 nginx`).
 3. Szablon VM 200 oraz błyskawiczne powołanie klona dowiązanego poleceniem CLI lub przez Terraform.
 4. Wykazanie zerowego początkowego zużycia dysku przez klon dowiązany (LVM-Thin / ZFS).
-5. Bezpowrotne wyczyszczenie zasobów testowych (`tofu destroy` lub `qm destroy --purge 1`).
+5. Pokaz migracji maszyny lub bezpiecznego sterowania węzłami skryptem `zarzadzaj_labem_proxmox.sh`.
+6. Bezpowrotne wyczyszczenie zasobów testowych (`tofu destroy` lub `qm destroy --purge 1`).

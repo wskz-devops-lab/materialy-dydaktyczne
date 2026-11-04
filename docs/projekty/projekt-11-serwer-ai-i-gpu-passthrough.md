@@ -5,17 +5,17 @@ Prowadzący: Przemysław Żarnecki · Wersja: 1.0
 
 ---
 
-## 1. Kontekst Inżynieryjny i Cel Projektu
+## 1. Cel i Założenia Projektu
 
-Rozwój generatywnej sztucznej inteligencji stworzył ogromne zapotrzebowanie na inżynierów potrafiących wdrażać, zabezpieczać i utrzymywać **lokalne serwery inferencji modeli językowych (LLM)**.  
-Wielkie modele językowe uruchamiane on-premise gwarantują 100% suwerenności danych (RODO/GDPR), brak kosztów per-token oraz brak limitów zapytań narzucanych przez komercyjne platformy.
+Rozwój generatywnej sztucznej inteligencji sprawił, że coraz ważniejsza staje się umiejętność wdrażania, zabezpieczania i utrzymywania **lokalnych serwerów inferencji modeli językowych (LLM)**.  
+Modele językowe uruchamiane lokalnie gwarantują pełną prywatność danych (zgodność z RODO), brak opłat za tokeny oraz brak limitów narzucanych przez dostawców komercyjnych.
 
-Celem Projektu 11 jest zaprojektowanie i wdrożenie **uczelnianego serwera AI**, który:
+Celem Projektu 11 jest zaprojektowanie i wdrożenie **serwera AI w pracowni uczelnianej**, który:
 1. Wykorzystuje sprzętową akcelerację GPU za pośrednictwem mechanizmu **PCIe Passthrough (IOMMU / VFIO)**.
-2. Uruchamia wysokowydajny silnik inferencji **vLLM** (algorytm PagedAttention) lub **Ollama**.
-3. Wystawia ustandaryzowane API zgodne ze specyfikacją OpenAI (`/v1/chat/completions`).
-4. Udostępnia nowoczesny, bezpieczny interfejs webowy **Open WebUI** dla użytkowników końcowych.
-5. Zapewnia monitoring zużycia pamięci VRAM oraz wydajności generowania tokenów.
+2. Uruchamia silnik inferencji **vLLM** lub **Ollama**.
+3. Wystawia standardowe API zgodne z formatem OpenAI (`/v1/chat/completions`).
+4. Udostępnia nowoczesny, bezpieczny interfejs webowy **Open WebUI** dla użytkowników.
+5. Umożliwia dynamiczne zwalnianie karty graficznej (GPU preemption) na żądanie dla stanowisk graficznych VDI.
 
 ---
 
@@ -73,8 +73,8 @@ nvidia-smi
 ```
 Powinna wyświetlić się pełna nazwa karty, wersja sterownika CUDA oraz stan pamięci VRAM.
 
-### Krok 3 — Uruchomienie Silnika vLLM (Inżynieria Produkcyjna)
-Instalujemy silnik vLLM, który dzięki algorytmowi PagedAttention drastycznie ogranicza fragmentację pamięci VRAM:
+### Krok 3 — Uruchomienie Silnika vLLM
+Instalujemy silnik vLLM, który dzięki technice PagedAttention efektywnie gospodaruje pamięcią VRAM:
 ```bash
 pip install vllm
 
@@ -96,6 +96,12 @@ docker run -d -p 8080:8080 \
   ghcr.io/open-webui/open-webui:main
 ```
 Interfejs staje się dostępny w przeglądarce pod adresem: `http://<IP_MASZYNY>:8080`.
+
+### Krok 5 — Współdzielenie GPU i Dynamiczne Zwalnianie (Preemption)
+Gdy w pracowni ruszają zajęcia wymagające akceleracji 3D (VDI), karta GPU nie może być zablokowana przez proces AI:
+1. Playbook `07_dynamiczne_przelaczanie_gpu.yml` wysyła żądanie zwolnienia pamięci do endpointu vLLM (`/v1/preempt`).
+2. Karta zostaje odpięta ze sterownika hosta, zresetowana sprzętowo (FLR) i przekazana do maszyny wirtualnej studenta.
+3. Po zakończeniu zajęć graficznych akcelerator wraca do obsługi zapytań modeli językowych.
 
 ---
 

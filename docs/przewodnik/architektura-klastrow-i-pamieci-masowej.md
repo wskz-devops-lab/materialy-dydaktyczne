@@ -1,7 +1,7 @@
 # Architektura Klastrów, Pamięci Masowej i Sieci SDN
 
 **Koło Naukowe DevOps & Virtualization Lab (WSKZ)**  
-*Kompendium wiedzy inżynierskiej: Algorytmy kworum (Corosync vs Raft), systemy plików (ZFS vs Ceph), Software-Defined Networking oraz Disaster Recovery.*
+*Poradnik praktyczny: Algorytmy kworum (Corosync vs Raft), systemy plików (ZFS vs Ceph), sieci SDN oraz Disaster Recovery.*
 
 ---
 

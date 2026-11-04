@@ -117,3 +117,4 @@ Po ukończeniu projektu student potrafi:
 * Diagnozować problemy w sieci CNI (Flannel/Calico) oraz routingu Ingress.
 * Wdrażać aplikacje bez używania `kubectl apply` na produkcji — cała zmiana przechodzi przez `git commit & push`.
 * Wyjaśnić różnicę między modelem *Push-based CI/CD* (np. GitHub Actions z kluczami SSH do serwera) a *Pull-based GitOps* (ArgoCD agent działający wewnątrz klastra bez otwierania portów do sieci publicznej).
+

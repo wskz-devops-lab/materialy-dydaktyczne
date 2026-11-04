@@ -7,7 +7,7 @@
 
 ## 1. Wprowadzenie
 
-W nowoczesnym zespole inżynierskim platforma komunikacyjna (Zulip) stanowi centralny punkt obserwowalności (SecOps & DevOps Nerve Center).  
+W nowoczesnym zespole technologicznym platforma komunikacyjna (Zulip) stanowi centralny punkt obserwowalności (DevOps & SecOps Hub).  
 Dzięki natywnej integracji z GitHubem, członkowie koła i instruktorzy otrzymują natychmiastowe powiadomienia w dedykowanym kanale (strumieniu) o:
 * Każdym nowym zatwierdzeniu (`git commit`) i wypchnięciu zmian (`git push`),
 * Powstaniu **nowego repozytorium** w organizacji,

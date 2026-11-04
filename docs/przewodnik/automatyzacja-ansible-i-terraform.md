@@ -1,7 +1,7 @@
 # Architektura Automatyzacji: Ansible i Terraform w Praktyce DevOps
 
 **Koło Naukowe DevOps & Virtualization Lab (WSKZ)**  
-*Kompendium wiedzy inżynierskiej: Dlaczego łączymy Ansible z Terraformem, jak eliminujemy błędy ludzkie i jak budować zautomatyzowane sprawdzarki zadań studenckich.*
+*Poradnik praktyczny: Dlaczego łączymy Ansible z Terraformem, jak eliminujemy błędy i jak budować zautomatyzowane sprawdzarki zadań studenckich.*
 
 ---
 

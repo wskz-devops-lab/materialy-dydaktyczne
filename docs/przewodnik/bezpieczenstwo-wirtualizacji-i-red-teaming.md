@@ -1,7 +1,7 @@
 # Bezpieczeństwo Wirtualizacji i Audyt Red Teaming (5 Filarów Ochrony)
 
 **Koło Naukowe DevOps & Virtualization Lab (WSKZ)**  
-*Przewodnik inżynierski: Hardening hiperwizorów, izolacja kontenerów (cgroups v2, User Namespaces), testy penetracyjne i automatyczny audyt bezpieczeństwa.*
+*Poradnik praktyczny: Zabezpieczanie hiperwizorów, izolacja kontenerów (cgroups v2, User Namespaces), testy penetracyjne i automatyczny audyt bezpieczeństwa.*
 
 ---
 
@@ -13,7 +13,7 @@ Gdy udostępniamy środowiska serwerowe, kontenery lub pulpity VDI studentom, pr
 * **Ruch lateralny (Lateral Movement):** Przejęcie jednej maszyny laboratoryjnej i próba podsłuchu pakietów sieciowych sąsiadów na wirtualnym mostku sieciowym.
 * **Pozostałości danych (Data Leakage / GDPR):** Pozostawienie wrażliwych danych sesji (historii poleceń, tokenów API) na dysku maszyny po zakończeniu ćwiczenia.
 
-W naszym kole naukowym opracowaliśmy zautomatyzowany pakiet audytu bezpieczeństwa (**Pakiet Red Teaming**), który weryfikuje odporność hiperwizorów Proxmox VE i OpenNebula w ramach **5 krytycznych filarów inżynierskich**.
+W naszym kole naukowym opracowaliśmy zautomatyzowany pakiet audytu bezpieczeństwa (**Pakiet Red Teaming**), który weryfikuje odporność hiperwizorów Proxmox VE i OpenNebula w ramach **5 kluczowych filarów bezpieczeństwa**.
 
 ---
 

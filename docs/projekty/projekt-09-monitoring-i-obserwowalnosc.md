@@ -110,3 +110,4 @@ Student po ukończeniu modułu potrafi:
 1. Zbudować bezobsługowy monitoring infrastruktury wirtualnej oraz akceleratorów AI.
 2. Zdefiniować progi ostrzegawcze i eskalacji awarii (SLI, SLO, Error Budgets).
 3. Ocenić rzeczywisty wpływ obliczeń AI na obciążenie cieplne i zużycie prądu stacji roboczych.
+

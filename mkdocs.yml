@@ -72,11 +72,11 @@ nav:
       - Projekt 11 — Serwer AI i Akceleracja GPU: projekty/projekt-11-serwer-ai-i-gpu-passthrough.md
       - Projekt 12 — Rozproszony Klaster GPU AI (Campus Gateway): projekty/projekt-12-rozproszony-klaster-gpu-ai.md
       - Projekt 16 — Audyt Bezpieczeństwa Red Teaming: projekty/projekt-16-red-teaming-i-audyt-bezpieczenstwa.md
-  - Przewodniki Inżynierskie:
+  - Poradniki i przewodniki praktyczne:
       - Wirtualizacja Ręczna (Proxmox i OpenNebula): przewodnik/reczna-wirtualizacja-proxmox-i-opennebula.md
-      - Architektura IaC (Ansible i Terraform): przewodnik/automatyzacja-ansible-i-terraform.md
+      - Praktyczna Automatyzacja (Ansible i Terraform): przewodnik/automatyzacja-ansible-i-terraform.md
       - Klastry, Pamięć Masowa i SDN: przewodnik/architektura-klastrow-i-pamieci-masowej.md
       - Akceleracja AI i GPU Passthrough: przewodnik/akceleracja-ai-i-gpu-passthrough.md
       - Bezpieczeństwo Wirtualizacji i Red Teaming: przewodnik/bezpieczenstwo-wirtualizacji-i-red-teaming.md
       - Integracja Zulip z GitHubem: przewodnik/integracja-zulip-github.md
-      - Kompendium Technologii: przewodnik/poradnik-devops-lab.md
+      - Poradnik Technologii DevOps: przewodnik/poradnik-devops-lab.md

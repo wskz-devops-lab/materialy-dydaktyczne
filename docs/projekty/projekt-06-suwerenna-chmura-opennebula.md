@@ -5,18 +5,19 @@ Prowadzący: Przemysław Żarnecki · Wersja: 1.0
 
 ---
 
-## 1. Kontekst Inżynieryjny i Cel Projektu
+## 1. Cel i Założenia Projektu
 
-Większość instytucji akademickich i przedsiębiorstw w Europie stoi w obliczu rosnącej presji na zapewnienie **suwerenności cyfrowej (Digital Sovereignty)**, zgodności z dyrektywą NIS2 oraz unikania uzależnienia od pojedynczych dostawców chmur publicznych (*Vendor Lock-in*).
+Współczesne organizacje i uczelnie coraz częściej stawiają na **suwerenność cyfrową**, niezależność od drogich chmur komercyjnych oraz pełną kontrolę nad własnymi danymi i środowiskiem wirtualnym.
 
-Celem Projektu 6 jest zbudowanie **własnej chmury typu IaaS (Infrastructure as a Service)** w oparciu o europejski orkiestrator **OpenNebula 6.8/6.10** oraz przemysłowy system operacyjny **AlmaLinux 9** (100% binarna zgodność z RHEL).
+Celem Projektu 6 jest zbudowanie **własnej chmury typu IaaS (Infrastructure as a Service)** w oparciu o europejski system **OpenNebula 6.8/6.10** oraz stabilny system **AlmaLinux 9** (100% zgodny binarnie z RHEL).
 
 W ramach projektu uczestnik uczy się:
-1. Instalować i konfigurować komponenty chmury: Front-end (`oned`, Sunstone Web GUI) oraz węzły obliczeniowe KVM.
+1. Instalować i konfigurować komponenty chmury: Front-end (`oned`, panel Sunstone Web GUI) oraz węzły obliczeniowe KVM.
 2. Tworzyć mostkowane sieci wirtualne (**Virtual Networks / VNet**).
-3. Przygotować wzorzec bazowy systemu (Golden Image) z oficjalnym pakietem kontekstualizacji **`one-context`**.
-4. Wdrożyć mechanizm samokopiujących się szablonów maszyn w oparciu o technologię **Copy-on-Write (CoW)**.
+3. Przygotować wzorzec bazowy systemu (Golden Image) z pakietem kontekstualizacji **`one-context`**.
+4. Wdrożyć mechanizm błyskawicznego tworzenia maszyn w oparciu o technologię **Copy-on-Write (CoW)**.
 5. Zautomatyzować alokację maszyn laboratoryjnych za pomocą **OpenTofu / Terraform** oraz natywnego CLI `onetemplate instantiate --multiple`.
+6. Korzystać ze skryptów zarządzania na żądanie (`zarzadzaj_labem_opennebula.sh`), automatycznej sprawdzarki zadań oraz odzyskiwania bazy w razie awarii.
 
 ---
 
@@ -142,9 +143,34 @@ Rejestrujemy szablon:
 onetemplate create template_vdi.one
 ```
 
+### Krok 5 — Uruchamianie na Żądanie i Oszczędzanie Zasobów
+Aby maszyny laboratoryjne nie startowały automatycznie z systemem i nie obciążały laptopa, korzystamy ze skryptu sterującego:
+```bash
+# Sprawdzenie stanu węzłów i autostartu
+./zarzadzaj_labem_opennebula.sh status
+
+# Wyłączenie autostartu po restarcie komputera
+./zarzadzaj_labem_opennebula.sh disable-autostart
+
+# Uruchomienie węzłów przed ćwiczeniem
+./zarzadzaj_labem_opennebula.sh start
+
+# Utworzenie migawki (snapshotu) przed ryzykownymi eksperymentami
+./zarzadzaj_labem_opennebula.sh snapshot przed-konfiguracja
+```
+
+### Krok 6 — Automatyczna Sprawdzarka Zadań i Odzyskiwanie Bazy
+W repozytorium przygotowaliśmy dedykowane playbooki Ansible:
+1. **Automatyczna ocena zadań (`08_automatyczna_ocena_zadan.yml`):**
+   Sprawdza uruchomione serwisy, otwarte porty i poprawność odpowiedzi HTTP, generując podpisany skrótem SHA256 plik potwierdzenia zaliczenia.
+2. **Dynamiczne zwalnianie karty GPU (`07_dynamiczne_przelaczanie_gpu.yml`):**
+   Przełącza akcelerator graficzny między serwerem modeli AI a pulpitami laboratoryjnymi studentów.
+3. **Przywracanie bazy onedb po awarii (`09_odzyskiwanie_bazy_onedb.yml`):**
+   Odtwarza bazę z kopii zapasowej i przeprowadza automatyczną naprawę narzędziem `onedb fsck`.
+
 ---
 
-## 4. Demonstracja i Walidacja Projektu
+## 4. Demonstracja i Zaliczenie Projektu
 
 Na zaliczenie projektu student demonstruje:
 1. Działający panel Sunstone GUI z zarejestrowanym i aktywnym węzłem KVM (`onehost list`).
@@ -154,4 +180,5 @@ Na zaliczenie projektu student demonstruje:
    ```
 3. Wykazanie, że wszystkie maszyny uruchomiły się w czasie poniżej 5 sekund i pobrały unikalne adresy IP z sieci VNet.
 4. Zalogowanie się przez SSH lub przeglądarkę (noVNC na porcie 6080) na konto `student` na wybranej maszynie.
-5. Bezpowrotne zniszczenie maszyn po zakończeniu testu (`onevm terminate --hard`).
+5. Uruchomienie automatycznej sprawdzarki zadań Ansible i wygenerowanie potwierdzenia testu.
+6. Bezpowrotne zniszczenie maszyn po zakończeniu testu (`onevm terminate --hard`).

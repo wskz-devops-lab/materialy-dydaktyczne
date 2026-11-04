@@ -106,7 +106,7 @@ qm create 200 --name vm-lab-01 --memory 4096 --cores 2 --cpu host \
 
 ## 5. Jak Zrobić Szablony (Templates), Które Samodzielnie Się Kopiują?
 
-To najważniejsza wiedza inżynierska w wirtualizacji laboratoriów!
+To najważniejsza praktyczna zasada w wirtualizacji laboratoriów!
 
 ### 5.1. Problem Tradycyjny: Klonowanie Pełne (Full Clone) i Boot Storm
 Gdybyśmy dla każdego z 30 studentów kopiowali pełny dysk maszyny (25 GB):

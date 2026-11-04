@@ -101,3 +101,4 @@ Węzły łączą się automatycznie przez sieć LAN, tworząc wirtualną pulę ~
 
 1. **Wpływ przepustowości sieci na opóźnienia:** Porównanie prędkości generowania tokenów w klastrze Exo na sieci 1 Gbps vs 2.5 Gbps vs 10 Gbps.
 2. **Dynamiczny Scheduler:** Napisanie modułu w Pythonie, który monitoruje temperaturę kart i wygasza instancje na przegrzewających się komputerach.
+
