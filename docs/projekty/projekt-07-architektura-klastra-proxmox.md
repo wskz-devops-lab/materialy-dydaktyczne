@@ -57,7 +57,7 @@ Konfigurujemy repozytorium `pve-no-subscription` oraz narzędzia systemowe:
     - name: Konfiguracja repozytorium no-subscription
       copy:
         dest: /etc/apt/sources.list.d/pve-no-subscription.list
-        content: "deb http://download.proxmox.com/debian/pve bookworm pve-no-subscription\n"
+        content: "deb http://download.proxmox.com/debian/pve trixie pve-no-subscription\n"
     - name: Usuniecie repozytorium enterprise
       file:
         path: /etc/apt/sources.list.d/pve-enterprise.list

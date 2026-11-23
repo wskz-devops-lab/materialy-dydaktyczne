@@ -11,6 +11,8 @@ Niniejszy dokument stanowi kompletne opracowanie merytoryczne dla Projektu 3 rea
 
 Projekt świadomie wykracza poza demonstrację pojedynczego skryptu. Uczestnik buduje łańcuch, w którym każde ogniwo — wykrycie zmiany, pobranie kodu, testy, backup, wdrożenie, powiadomienie, rollback — jest osobno zrozumiałe i osobno testowalne. Dokument obejmuje podstawy teoretyczne CI/CD, kontekst zastosowań biznesowych, przegląd stosu narzędziowego z uzasadnieniem doboru oraz trzy kompletne ścieżki realizacji, uwzględniające różny poziom zaawansowania i różne środowiska pracy uczestników.
 
+> **Gotowe repozytorium demonstracyjne koła (`demo-cicd-actions`):** Pełny, działający przykład z komentarzami do każdej linii YAML (dla **Forgejo Actions** na serwerze koła, **GitHub Actions** oraz **Cloudflare Workers**) wraz ze scenariuszami na zajęcia znajdziesz w repozytorium `08_demo_cicd_actions` (`demo-cicd-actions`).
+
 ---
 
 ---
