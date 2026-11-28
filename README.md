@@ -17,14 +17,13 @@ mkdocs serve
 
 Po uruchomieniu witryna dostępna jest pod adresem: `http://127.0.0.1:8000/`.
 
-## Publikacja dokumentacji
+## Publikacja dokumentacji (GitHub Pages)
 
-Budowanie wersji statycznej:
+Dokumentacja jest automatycznie kompilowana poprzez **MkDocs** w potoku GitHub Actions (`.github/workflows/deploy.yml`) po każdym wypchnięciu zmian do gałęzi `main` i publikowana pod adresem:
+
+👉 **https://wskz-devops-lab.github.io/materialy-dydaktyczne/**
+
+Ręczne budowanie wersji statycznej lokalnie (do katalogu `site/`):
 ```bash
 mkdocs build
-```
-
-Bezpośrednia publikacja na gałąź `gh-pages`:
-```bash
-mkdocs gh-deploy
 ```
