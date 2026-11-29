@@ -23,7 +23,7 @@ Celem Projektu 8 jest:
 
 ```mermaid
 flowchart TD
-    subgraph GitRepository ["Repozytorium Git (GitHub / Codeberg)"]
+    subgraph GitRepository ["Repozytorium Git (GitHub: wskz-devops-lab)"]
         Manifests["Manifesty K8s / Helm Charts\n(Deployment, Service, Ingress)"]
     end
 

@@ -48,7 +48,7 @@ Projekt ma pokazać pełniejszy scenariusz automatyzacji: serwer wykrywa zmianę
 
 **Poziom:** średni.
 
-**Technologie i narzędzia:** Git, Codeberg, webhooki, CI/CD, shell scripting, Docker, Ansible, powiadomienia (e-mail lub Mattermost), backup przed wdrożeniem.
+**Technologie i narzędzia:** Git, GitHub Actions, Forgejo Actions (opcjonalnie własny runner), webhooki, CI/CD, shell scripting, Docker/Distroless, Ansible, testy bezpieczeństwa (SAST/DAST/Trivy), powiadomienia (Zulip lub e-mail), backup przed wdrożeniem.
 
 **Zadania:** skonfigurowanie monitora zmian, automatyczne pobranie kodu, wykonanie builda, przygotowanie kopii zapasowej, wysłanie komunikatu o statusie, prosty rollback.
 

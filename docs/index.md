@@ -1,16 +1,34 @@
 # Baza Wiedzy DevOps & Virtualization Lab
 
 **Wyższa Szkoła Kształcenia Zawodowego (WSKZ)**  
-*Materiały praktyczne, scenariusze wdrożeniowe i dokumentacja laboratoryjna.*
+*Praktyczny przewodnik dla członków koła, scenariusze wdrożeniowe i dokumentacja projektów laboratoryjnych.*
 
 ---
 
-## Cel i Przeznaczenie Portalu
+## Szybki Start dla Członka Koła (4 kroki od zapisu do projektu)
 
-Niniejszy portal stanowi centralne repozytorium dokumentacji technicznej dla członków Koła Naukowego. Został przygotowany zgodnie z podejściem **Docs-as-Code** — treść jest wersjonowana w systemie kontroli wersji Git, sformatowana w składni Markdown i automatycznie publikowana jako przejrzysta strona WWW.
+!!! tip "Jak zacząć pracę w kole bez błądzenia?"
+    1. **Krok 1 — Zapisz się w formularzu rekrutacyjnym:** Wypełnij **[Formularz zgłoszeniowy Google Forms WSKZ](https://forms.gle/5nTFwo6vqtw9uBt88)**. Na podany adres e-mail otrzymasz imienne zaproszenie do komunikatora **Zulip** oraz do organizacji GitHub **[`wskz-devops-lab`](https://github.com/wskz-devops-lab)**.
+    2. **Krok 2 — Przygotuj zestaw minimalny i klucz SSH:** Przejdź przez **[Instrukcję instalacji zestawu minimalnego](./start/zestaw-minimalny.md)** (WSL2/Linux, Git, klucz SSH `ed25519` podpięty do GitHuba, Docker/Podman, VirtualBox/KVM).
+    3. **Krok 3 — Wybierz projekt i odbierz repozytorium z Inkubatora:** Wybierz temat z **[Katalogu Projektów](./projekty/katalog-projektow-1-16.md)** (lub własny pomysł) i wypełnij **[Formularz Inkubatora Projektów w GitHub Issues](https://github.com/wskz-devops-lab/.github/issues/new?template=01_zgloszenie_projektu.yml)**. Bot koła automatycznie utworzy dla Ciebie repozytorium `projekt-<temat>-<twoj_login>` i nada Ci uprawnienia `Admin`.
+    4. **Krok 4 — Warsztaty i konsultacje:** Bieżące pytania zadawaj w wątkach na **Zulipie** (`https://zullip.zarnecki.org`). Spotkania online odbywają się w poniedziałki po 19:00 bezpośrednio w Zulipie (wątek `spotkania online`), a na indywidualne konsultacje w środy możesz zapisać się w **[Kalendarzu konsultacji](https://chmura.zarnecki.org/apps/calendar/appointment/Pk86wK62KEGr)**.
 
-!!! note "Zakres merytoryczny"
-    Materiały obejmują zagadnienia od podstaw administracji systemami Linux i wirtualizacji po scenariusze klastrowe, orkiestrację usług oraz wdrażanie lokalnych modeli sztucznej inteligencji.
+---
+
+## Mapa Ekosystemu Organizacji `wskz-devops-lab`
+
+Wszystkie materiały dydaktyczne w tej Bazie Wiedzy są bezpośrednio powiązane z repozytoriami referencyjnymi naszej organizacji na GitHubie:
+
+| Repozytorium w organizacji | Rola w kole i powiązane projekty | Dostęp |
+| :--- | :--- | :--- |
+| **[`.github`](https://github.com/wskz-devops-lab/.github)** | Profil organizacji, przewodnik członka koła oraz **bot Inkubatora Projektów** (automatyczne zakładanie repozytoriów studenckich przez Issues). | Publiczne |
+| **[`strona-kola`](https://github.com/wskz-devops-lab/strona-kola)** | Oficjalny portal WWW koła z interaktywnym terminalem i konfiguratorem ścieżki ([`wskz-devops-lab.github.io/strona-kola`](https://wskz-devops-lab.github.io/strona-kola/)). | Publiczne |
+| **[`materialy-dydaktyczne`](https://github.com/wskz-devops-lab/materialy-dydaktyczne)** | Niniejsza Baza Wiedzy Docs-as-Code (MkDocs) — instrukcje startowe, opracowania projektów i przewodniki inżynierskie. | Publiczne |
+| **[`demo-cicd-actions`](https://github.com/wskz-devops-lab/demo-cicd-actions)** | **Projekt 3 & Projekt 17 (CI/CD + DevSecOps):** od podstaw GitHub Actions, Forgejo Runnera i Cloudflare Workers po kompletny pakiet **testów bezpieczeństwa aplikacji** (SAST/DAST/SCA/SBOM) i potok wydawniczy **`dev → main` z obrazami Distroless i auto-rollbackiem**. | Publiczne |
+| **[`architektura-proxmox`](https://github.com/wskz-devops-lab/architektura-proxmox)** | **Track A (Projekty 1, 7):** Klaster Proxmox VE, KVM, kontenery LXC (`nesting=1`), ZFS/Ceph, SDN, GPU Passthrough, Ansible/Terraform oraz portal VDI. | Dla członków koła |
+| **[`architektura-vdi-opennebula`](https://github.com/wskz-devops-lab/architektura-vdi-opennebula)** | **Track B (Projekt 6):** Suwerenna chmura IaaS OpenNebula na AlmaLinux 9, klonowanie Copy-on-Write (< 2 s), sieci VXLAN, sprawdzarka zadań Ansible. | Dla członków koła |
+| **[`klaster-gpu-ai`](https://github.com/wskz-devops-lab/klaster-gpu-ai)** | **Projekty 11, 12:** Lokalny serwer AI (Ollama, Open WebUI, RAG) oraz rozproszona brama Campus AI Gateway (LiteLLM, vLLM, klaster Exo). | Dla członków koła |
+| **[`pakiet-red-teaming`](https://github.com/wskz-devops-lab/pakiet-red-teaming)** | **Projekt 16:** Zautomatyzowany audyt bezpieczeństwa infrastruktury wirtualizacji (`security_redteam_audit.py`) w 5 filarach ochrony. | Dla członków koła |
 
 ---
 
@@ -18,30 +36,25 @@ Niniejszy portal stanowi centralne repozytorium dokumentacji technicznej dla cz�
 
 ```mermaid
 graph LR
-    A[Start] --> B[Wymagania i Środowisko Minimalne]
-    B --> C[Ścieżka Praktyczna]
-    C --> D[Projekty 1-5: Wirtualizacja, Konteneryzacja, CI/CD]
-    C --> E[Projekty Zaawansowane: Orkiestracja, AI, Bezpieczeństwo]
-    D --> F[Portfolio Projektowe]
+    A[1. Pakiet Startowy] --> B[GitHub SSH + Inkubator Issues]
+    B --> C[2. Wybór Ścieżki]
+    C --> D[Infrastruktura & DevOps: Projekty 1-10]
+    C --> E[AI, Cybersec & DevSecOps: Projekty 11-17]
+    D --> F[3. Własne Repozytorium i Portfolio]
     E --> F
 ```
 
-1. **[Pakiet Startowy](./start/wymagania.md):** Wymagania sprzętowe, konfiguracja stacji roboczej oraz zestaw narzędzi podstawowych.
-2. **[Katalog Projektów (1–16)](./projekty/katalog-projektow-1-16.md):** Wykaz zagadnień projektowych obejmujący wirtualizację KVM, sieci nakładkowe, orkiestrację oraz testy bezpieczeństwa.
+1. **Pakiet Startowy:**
+   * **[Wymagania sprzętowe i dobór narzędzi](./start/wymagania.md):** Co przygotować na swoim komputerze, jak wybrać między rodziną Debian/Ubuntu (`.deb`) a RHEL/AlmaLinux/Fedora (`.rpm`) oraz wymagania dla poszczególnych projektów.
+   * **[Zestaw minimalny — instrukcja krok po kroku](./start/zestaw-minimalny.md):** Konfiguracja WSL2/terminala, Gita, kluczy SSH do GitHuba (`wskz-devops-lab`), Dockera/Podmana i komunikatora Zulip.
+2. **Projekty Laboratoryjne:**
+   * **[Katalog Projektów (1–17)](./projekty/katalog-projektow-1-16.md):** Przegląd wszystkich ścieżek projektowych wraz z opisem zadań, narzędzi i oczekiwanego efektu końcowego.
+   * Szczegółowe opracowania wdrożeniowe: **Projekty 1–9, 11–12 oraz 16–17** (w menu bocznym po lewej stronie).
 3. **Poradniki i Przewodniki Praktyczne:**
-   * **[Wirtualizacja Ręczna (Proxmox VE i OpenNebula)](./przewodnik/reczna-wirtualizacja-proxmox-i-opennebula.md):** Krok po kroku tworzenie kontenerów LXC/Podman, maszyn KVM, wzorców bazowych i samokopiujących się szablonów (**Linked Clones / Copy-on-Write**).
-   * **[Automatyzacja (Ansible i Terraform)](./przewodnik/automatyzacja-ansible-i-terraform.md):** Założenia automatyzacji, zwalczanie dryfu konfiguracyjnego, model warstwowy i automatyczna ocena prac studentów.
-   * **[Klastry, Kworum i Pamięć Masowa](./przewodnik/architektura-klastrow-i-pamieci-masowej.md):** Corosync, ochrona przed split-brain, Ceph vs ZFS, sieci SDN (VLAN/VXLAN) oraz aktualizacje w locie (Rolling Upgrade).
-   * **[Akceleracja AI i GPU Passthrough](./przewodnik/akceleracja-ai-i-gpu-passthrough.md):** VFIO, grupy IOMMU, izolacja GPU dla maszyn wirtualnych z Ollama/vLLM oraz dynamiczne zwalnianie karty.
-   * **[Testy Bezpieczeństwa i Red Teaming](./przewodnik/bezpieczenstwo-wirtualizacji-i-red-teaming.md):** Izolacja kontenerów, inspekcja uprawnień, audyty CIS Benchmark.
-   * **[Integracja Komunikatora (Zulip + GitHub)](./przewodnik/integracja-zulip-github.md):** Powiadomienia o commitach, pull requestach i nowych repozytoriach na wybranym kanale.
-   * **[Poradnik Technologii DevOps](./przewodnik/poradnik-devops-lab.md):** Przewodnik omawiający architekturę systemów operacyjnych i narzędzi DevOps.
-
----
-
-## Metodyka Opracowania Projektów
-
-Każdy projekt laboratoryjny w bazie wiedzy składa się z trzech spójnych modułów:
-1. **Kontekst praktyczny i biznesowy:** Uzasadnienie stosowania danej technologii w środowiskach produkcyjnych.
-2. **Procedura wdrożeniowa krok po kroku:** Zestaw sprawdzonych poleceń wraz ze szczegółowym omówieniem parametrów i plików konfiguracyjnych.
-3. **Kryteria weryfikacji:** Metody testowania poprawnego działania, odporności na awarie i podstawowych metryk wydajnościowych.
+   * **[Wirtualizacja Ręczna (Proxmox VE i OpenNebula)](./przewodnik/reczna-wirtualizacja-proxmox-i-opennebula.md):** Tworzenie kontenerów LXC/Podman, maszyn KVM, obrazów Golden Image i klonów dowiązanych (**Linked Clones / Copy-on-Write**).
+   * **[Praktyczna Automatyzacja (Ansible i Terraform)](./przewodnik/automatyzacja-ansible-i-terraform.md):** Zwalczanie dryfu konfiguracyjnego, architektura 4-warstwowa IaC i automatyczna weryfikacja środowisk.
+   * **[Klastry, Kworum i Pamięć Masowa](./przewodnik/architektura-klastrow-i-pamieci-masowej.md):** Corosync, ochrona przed split-brain, Ceph HCI vs ZFS ARC, sieci SDN (VLAN/VXLAN) oraz Rolling Upgrade.
+   * **[Akceleracja AI i GPU Passthrough](./przewodnik/akceleracja-ai-i-gpu-passthrough.md):** VFIO, grupy IOMMU, przekazywanie GPU do maszyn wirtualnych z Ollama/vLLM oraz dynamiczne współdzielenie GPU między AI a VDI.
+   * **[Bezpieczeństwo Wirtualizacji i Red Teaming](./przewodnik/bezpieczenstwo-wirtualizacji-i-red-teaming.md):** Izolacja przestrzeni nazw (User Namespaces), limity `cgroups v2`, hardening API i higiena danych RODO.
+   * **[Integracja Komunikatora (Zulip + GitHub)](./przewodnik/integracja-zulip-github.md):** Konfiguracja powiadomień o commitach, Pull Requestach i statusach potoków CI/CD w wątkach na Zulipie.
+   * **[Poradnik Technologii DevOps](./przewodnik/poradnik-devops-lab.md):** Kompleksowe kompendium omawiające od podstaw architekturę Linuksa, sieci, kontenerów i narzędzi automatyzacji.

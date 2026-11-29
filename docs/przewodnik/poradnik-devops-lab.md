@@ -1864,4 +1864,4 @@ kubectl delete -f plik.yml # usuń zasoby z manifestu
 ---
 
 *Dokument jest żywy — będzie aktualizowany wraz z postępami koła.*  
-*Pytania i uwagi: [nauczanie@pm.me](mailto:nauczanie@pm.me) lub Mattermost.*
+*Pytania i uwagi: [nauczanie@pm.me](mailto:nauczanie@pm.me) lub na komunikatorze koła (Zulip).*

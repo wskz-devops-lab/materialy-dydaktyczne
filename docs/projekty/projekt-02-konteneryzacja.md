@@ -71,7 +71,7 @@ Obrazy przechowywane są w rejestrach (registries). Podstawowe:
 - **Docker Hub** (`docker.io`) — największy publiczny rejestr; tu znajdują się oficjalne obrazy `python`, `nginx`, `postgres`, `redis` i tysiące innych.
 - **Quay.io** — rejestr Red Hat; preferowany przez ekosystem Podmana i OpenShift.
 - **GitHub Container Registry** (`ghcr.io`) — rejestr powiązany z repozytoriami GitHub.
-- **Własny rejestr prywatny** — do przechowywania obrazów firmowych bez udostępniania ich publicznie (np. Registry, Harbor, Gitea Container Registry na Codeberg).
+- **Własny rejestr prywatny** — do przechowywania obrazów firmowych bez udostępniania ich publicznie (np. Registry, Harbor, Forgejo Container Registry).
 
 ---
 
@@ -105,7 +105,7 @@ Każda usługa aktualizowana niezależnie. Restart jednej nie przerywa pracy poz
 Nowy pracownik dołącza do zespołu. Klasyczna ścieżka: konfiguracja środowiska zajmuje 1–3 dni (instalacja zależności, konfiguracja baz danych, zmienne środowiskowe, walka z wersjami bibliotek). Z konteneryzacją:
 
 ```bash
-git clone https://codeberg.org/firma/nasza-aplikacja
+git clone https://github.com/wskz-devops-lab/nasza-aplikacja.git
 cd nasza-aplikacja
 docker compose up -d
 # Środowisko gotowe do pracy w ~2 minuty
@@ -1830,7 +1830,7 @@ docker run --rm \
 
 ### 8.6. Zastosowanie w CI/CD — efemeryczne środowisko budowania
 
-Kontener jako środowisko wykonawcze jest fundamentem nowoczesnych potoków CI/CD. W systemach takich jak Forgejo Actions (Codeberg), GitHub Actions czy GitLab CI każdy krok pipeline'u uruchamiany jest w efemerycznym kontenerze:
+Kontener jako środowisko wykonawcze jest fundamentem nowoczesnych potoków CI/CD. W systemach takich jak GitHub Actions, Forgejo Actions czy GitLab CI każdy krok pipeline'u uruchamiany jest w efemerycznym kontenerze:
 
 ```yaml
 # Przykład: .forgejo/workflows/test.yml
@@ -2001,7 +2001,7 @@ Projekt spełniający wymagania podstawowe obejmuje:
    - Endpoint `/health` lub analogiczny punkt weryfikacji stanu
    - Wolumen dla danych wymagających trwałości
 3. **Plik** `compose.yml` z co najmniej dwiema usługami i opisaną siecią wewnętrzną
-4. **Repozytorium** na Codeberg z kompletną konfiguracją i plikiem `README.md`
+4. **Repozytorium** w organizacji `wskz-devops-lab` na GitHubie z kompletną konfiguracją i plikiem `README.md`
 
 ### 9.2. Wymagania rozszerzone (poziom zaawansowany)
 

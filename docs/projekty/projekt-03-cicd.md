@@ -11,7 +11,10 @@ Niniejszy dokument stanowi kompletne opracowanie merytoryczne dla Projektu 3 rea
 
 Projekt świadomie wykracza poza demonstrację pojedynczego skryptu. Uczestnik buduje łańcuch, w którym każde ogniwo — wykrycie zmiany, pobranie kodu, testy, backup, wdrożenie, powiadomienie, rollback — jest osobno zrozumiałe i osobno testowalne. Dokument obejmuje podstawy teoretyczne CI/CD, kontekst zastosowań biznesowych, przegląd stosu narzędziowego z uzasadnieniem doboru oraz trzy kompletne ścieżki realizacji, uwzględniające różny poziom zaawansowania i różne środowiska pracy uczestników.
 
-> **Gotowe repozytorium demonstracyjne koła (`demo-cicd-actions`):** Pełny, działający przykład z komentarzami do każdej linii YAML (dla **Forgejo Actions** na serwerze koła, **GitHub Actions** oraz **Cloudflare Workers**) wraz ze scenariuszami na zajęcia znajdziesz w repozytorium `08_demo_cicd_actions` (`demo-cicd-actions`).
+> **Gotowe repozytorium demonstracyjne koła ([`demo-cicd-actions`](https://github.com/wskz-devops-lab/demo-cicd-actions)):**  
+> W jednym repozytorium organizacji `wskz-devops-lab` zebraliśmy oba poziomy realizacji Projektu 3:
+> - **Poziom 1 (Start):** lekki przykład `rocket_telemetry.py` + `pytest` dla **GitHub Actions** (`.github/workflows/ci.yml`), własnego runnera **Forgejo** (`.forgejo/workflows/ci.yml`) oraz **Cloudflare Workers**.
+> - **Poziom 2 (Pełny projekt DevSecOps & Release Flow `dev → main`):** katalog [`testy_bezpieczenstwa_aplikacji/`](https://github.com/wskz-devops-lab/demo-cicd-actions/tree/main/testy_bezpieczenstwa_aplikacji) — kompletna aplikacja FastAPI + JS z 6 narzędziami bezpieczeństwa (Pytest, Ruff, Bandit, Semgrep AST + Git baseline, Gitleaks, Trivy SCA/Config/Image/SBOM CycloneDX, DAST/OWASP ZAP), obrazami **Distroless / Chainguard** oraz produkcyjnym przepływem `dev → main` bez duplikacji testów, z auto-rollbackiem i powiadomieniami na **Zulipa**.
 
 ---
 
@@ -54,7 +57,7 @@ Pipeline musi zostać czymś wyzwolony. Najczęstsze wyzwalacze:
 - **Harmonogram (cron)** — np. nocny build.
 - **Ręczne wyzwolenie** — przycisk „uruchom" w interfejsie.
 
-W tym projekcie poznamy dwa podejścia: **natywny runner CI** (Forgejo Actions na Codeberg, wyzwalany push'em) oraz **własny odbiornik webhooków** (serwer, który sami stawiamy i który reaguje na POST od Codeberga).
+W tym projekcie poznamy dwa podejścia: **natywny runner CI** (**GitHub Actions** w organizacji `wskz-devops-lab` lub nasz laboratoryjny **Forgejo Actions**, wyzwalany push'em) oraz **własny odbiornik webhooków** (serwer, który sami stawiamy i który reaguje na POST z repozytorium).
 
 ---
 
@@ -94,7 +97,7 @@ Umiejętność zbudowania i utrzymania pipeline'u to jedna z najczęściej wymie
 
 W tym projekcie stają obok siebie dwa podejścia, które w praktyce firmowej się uzupełniają:
 
-- **Gotowy system CI (runner + workflow w YAML).** Repozytorium samo uruchamia zadania na podstawie pliku konfiguracyjnego. Na Codeberg jest to **Forgejo Actions** (zgodne składniowo z GitHub Actions). Mniej kodu do napisania, standard branżowy, łatwo przenieść wiedzę.
+- **Gotowy system CI (runner + workflow w YAML).** Repozytorium samo uruchamia zadania na podstawie pliku konfiguracyjnego. Na GitHubie jest to **GitHub Actions** (a na własnym serwerze koła **Forgejo Actions** o niemal identycznej składni). Mniej kodu do napisania, standard branżowy, łatwo przenieść wiedzę.
 - **Własny odbiornik webhooków.** Sami stawiamy mały serwer HTTP, który nasłuchuje zdarzeń z repozytorium i uruchamia nasz skrypt. Więcej pracy, ale pełne zrozumienie, co dzieje się „pod maską" każdego systemu CI.
 
 Warto poznać oba: pierwsze pokazuje, jak wygląda praca w realnym zespole, drugie odsłania mechanikę, którą tamto ukrywa.
@@ -103,23 +106,24 @@ Warto poznać oba: pierwsze pokazuje, jak wygląda praca w realnym zespole, drug
 
 | Narzędzie / podejście          | Rola w projekcie                                  | Zalety                                                              | Ograniczenia                                                                       |
 |--------------------------------|---------------------------------------------------|---------------------------------------------------------------------|------------------------------------------------------------------------------------|
-| **Forgejo Actions (Codeberg)** | Natywne CI/CD w repozytorium                      | Standard, YAML zgodny z GitHub Actions, brak własnej infrastruktury | Runner publiczny bywa ograniczony; do wdrożeń na własny serwer i tak potrzebny SSH |
+| **GitHub / Forgejo Actions**   | Natywne CI/CD w repozytorium                      | Standard branżowy, YAML, brak własnej infrastruktury na GitHubie    | Do wdrożeń na własny serwer potrzebny klucz SSH (kodowany w Base64)                |
 | **Własny webhook receiver**    | Odbiór zdarzeń + uruchomienie pipeline'u          | Pełna kontrola i zrozumienie, dowolna logika                        | Trzeba samemu zadbać o bezpieczeństwo i niezawodność                               |
 | **Shell scripting**            | Spoiwo pipeline'u (build, backup, deploy)         | Wszędzie dostępny, prosty, przejrzysty                              | Trudniejszy w utrzymaniu przy rozroście                                            |
 | **Docker**                     | Powtarzalny build i uruchomienie usługi           | Izolacja, „u mnie działa" znika                                     | Wymaga zainstalowanego runtime na targecie                                         |
 | **Ansible**                    | Wdrożenie, backup, rollback w sposób deklaratywny | Idempotencja, czytelność, skalowanie na wiele maszyn                | Krzywa wejścia, składnia YAML/Jinja                                                |
-| **Mattermost webhook**         | Powiadomienia o statusie                          | Natychmiastowa informacja na kanale koła                            | Wymaga skonfigurowanego incoming webhooka                                          |
+| **Zulip Bot API**              | Powiadomienia o statusie                          | Natychmiastowa informacja w dedykowanym wątku (`dev i testy` / `produkcja`) | Wymaga klucza bota (`ZULIP_BOT_API_KEY`)                                   |
 | **E-mail (SMTP)**              | Powiadomienia awaryjne                            | Uniwersalny, nie wymaga dodatkowej platformy                        | Konfiguracja SMTP, ryzyko trafienia do spamu                                       |
 
 ### 3.3. Rekomendacja ścieżki dla uczestnika
 
 ```
-Początkujący w CI/CD        → Tutorial I (Forgejo Actions)           [wejście łagodne]
-Chcę zrozumieć mechanikę    → Tutorial II (własny webhook + shell)   [wejście średnie]
+Początkujący w CI/CD        → Tutorial I (GitHub / Forgejo Actions)    [wejście łagodne]
+Chcę zrozumieć mechanikę    → Tutorial II (własny webhook + shell)     [wejście średnie]
 Interesuje mnie deployment  → Tutorial III (Ansible + backup + rollback) [rozszerzenie]
+Chcę pełny DevSecOps        → demo-cicd-actions/testy_bezpieczenstwa_aplikacji [dev -> main]
 ```
 
-Ambitny uczestnik realizuje wszystkie trzy i łączy je: Forgejo Actions wykrywa zmianę i buduje, a końcowy krok wywołuje playbook Ansible, który robi backup, wdraża i w razie potrzeby cofa.
+Ambitny uczestnik realizuje wszystkie trzy i łączy je: GitHub Actions wykrywa zmianę, uruchamia testy bezpieczeństwa na gałęzi `dev`, a po scaleniu do `main` buduje obrazy Distroless i wdraża je przez Ansible / SSH z auto-rollbackiem.
 
 ---
 
@@ -158,7 +162,7 @@ Cały projekt polega na złożeniu tych siedmiu ogniw w jeden pewny łańcuch.
 
 Do realizacji projektu potrzebujesz:
 
-- Konta na **Codeberg** (https://codeberg.org) z dodanym kluczem SSH — patrz instrukcja instalacji zestawu minimalnego.
+- Konta na **GitHubie** w organizacji **`wskz-devops-lab`** z dodanym kluczem SSH — patrz [instrukcja instalacji zestawu minimalnego](../start/zestaw-minimalny.md).
 - Zainstalowanego **Git** ze skonfigurowanym `user.name` i `user.email`.
 - Zainstalowanego **Docker** lub **Podman** (build i uruchomienie usługi).
 - Maszyny docelowej („serwera") — w labie wystarczy **maszyna wirtualna** z Linuksem albo lokalny host. W Tutorialu III użyjemy VM jako celu wdrożenia.
@@ -254,32 +258,32 @@ git init
 git add .
 git commit -m "Projekt 3: aplikacja demonstracyjna z endpointem zdrowia"
 
-# Utwórz puste repozytorium na Codeberg (przez interfejs webowy), potem:
-git remote add origin git@codeberg.org:TWOJA_NAZWA/projekt-03.git
+# Utwórz repozytorium przez Inkubator Projektów w Issues (lub ręcznie w organizacji wskz-devops-lab), potem:
+git remote add origin git@github.com:wskz-devops-lab/projekt-03-TWOJ_LOGIN.git
 git branch -M main
 git push -u origin main
 ```
 
 ---
 
-## 6. Tutorial I — Forgejo Actions na Codeberg: natywne CI/CD
+## 6. Tutorial I — GitHub Actions (oraz Forgejo Actions): natywne CI/CD
 
 ### 6.1. Kontekst
 
-Codeberg działa na oprogramowaniu **Forgejo**, które ma wbudowany system CI/CD o nazwie **Forgejo Actions**. Składnia workflow jest zgodna z GitHub Actions — poznajesz standard, który przeniesiesz do wielu innych miejsc. W tej ścieżce repozytorium samo, po każdym push'u, pobierze kod, zbuduje obraz i uruchomi testy.
+**GitHub Actions** to wbudowany system CI/CD w każdym repozytorium organizacji `wskz-devops-lab` (własny serwer koła Forgejo używa niemal identycznej składni). W tej ścieżce repozytorium samo, po każdym push'u, pobierze kod, zbuduje obraz i uruchomi testy.
 
-> Uwaga organizacyjna: dostępność publicznych runnerów Actions na Codeberg bywa ograniczana i zmienia się w czasie. Jeśli w Twoim repozytorium zakładka „Actions" jest wyłączona lub brak wolnych runnerów, zrealizuj Tutorial II (własny odbiornik), który nie zależy od cudzej infrastruktury. Aktualny stan sprawdzisz w dokumentacji Codeberg CI.
+> Gotowe przykłady w `demo-cicd-actions`: w repozytorium [`wskz-devops-lab/demo-cicd-actions`](https://github.com/wskz-devops-lab/demo-cicd-actions) znajdziesz zarówno prosty workflow `.github/workflows/ci.yml`, jak i pełny przepływ **`dev → main`** (`.github/workflows/04_ci_dev_bramki_jakosci.yml` + `05_cd_main_distroless_release.yml`).
 
 ### 6.2. Włączenie Actions w repozytorium
 
-W interfejsie repozytorium: **Settings → Actions → Enable**. Jeśli opcja jest niedostępna, przejdź do Tutorialu II.
+W interfejsie GitHuba: zakładka **Actions** (jeśli robisz Forka, kliknij *I understand my workflows, go ahead and enable them*).
 
 ### 6.3. Definicja workflow
 
 ```bash
-mkdir -p .forgejo/workflows
+mkdir -p .github/workflows
 
-cat > .forgejo/workflows/ci.yml << 'EOF'
+cat > .github/workflows/ci.yml << 'EOF'
 name: CI - build i testy
 
 on:
@@ -290,7 +294,7 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: docker
+    runs-on: ubuntu-latest
     steps:
       - name: Pobranie kodu
         uses: actions/checkout@v4
@@ -310,14 +314,14 @@ jobs:
         run: docker build -t projekt-03:${{ github.sha }} .
 EOF
 
-git add .forgejo/workflows/ci.yml
-git commit -m "CI: workflow build i testy (Forgejo Actions)"
+git add .github/workflows/ci.yml
+git commit -m "CI: workflow build i testy (GitHub Actions)"
 git push
 ```
 
 ### 6.4. Obserwacja przebiegu
 
-Po push'u wejdź do repozytorium na Codeberg → zakładka **Actions**. Zobaczysz uruchomiony przebieg z kolejnymi krokami. Kliknięcie w krok pokazuje log. Zielony znaczek = sukces; czerwony = któryś krok zawiódł (najczęściej test).
+Po push'u wejdź do repozytorium na GitHubie → zakładka **Actions**. Zobaczysz uruchomiony przebieg z kolejnymi krokami. Kliknięcie w krok pokazuje log. Zielony znaczek = sukces; czerwony = któryś krok zawiódł (najczęściej test).
 
 ### 6.5. Test scenariusza „czerwonego"
 
@@ -366,11 +370,11 @@ Logikę samego wdrożenia (`deploy.sh` z backupem i rollbackiem) budujemy w Tuto
 
 ### 7.1. Kontekst
 
-Tu odsłaniamy mechanikę: stawiamy własny serwer, który nasłuchuje zdarzeń z Codeberga i uruchamia nasz skrypt pipeline'u. Poznajesz dokładnie to, co systemy CI ukrywają. Realizujemy wszystkie siedem ogniw łańcucha: wykrycie → pobranie → build → test → backup → wdrożenie → weryfikacja + rollback.
+Tu odsłaniamy mechanikę: stawiamy własny serwer, który nasłuchuje zdarzeń z GitHuba (lub Forgejo) i uruchamia nasz skrypt pipeline'u. Poznajesz dokładnie to, co systemy CI ukrywają. Realizujemy wszystkie siedem ogniw łańcucha: wykrycie → pobranie → build → test → backup → wdrożenie → weryfikacja + rollback.
 
 ### 7.2. Odbiornik webhooków
 
-Serwer przyjmuje POST od Codeberga i uruchamia pipeline. Weryfikuje przy tym **sekret**, żeby nie dało się go wyzwolić przypadkowym żądaniem.
+Serwer przyjmuje POST od GitHuba/Forgejo i uruchamia pipeline. Weryfikuje przy tym **sekret**, żeby nie dało się go wyzwolić przypadkowym żądaniem.
 
 ```bash
 mkdir -p ~/ci-runner && cd ~/ci-runner
@@ -387,7 +391,7 @@ from flask import Flask, request, abort
 
 app = Flask(__name__)
 
-# Sekret współdzielony z Codebergiem (ustaw w zmiennej środowiskowej)
+# Sekret współdzielony z GitHubem / Forgejo (ustaw w zmiennej środowiskowej)
 WEBHOOK_SECRET = os.environ.get("WEBHOOK_SECRET", "").encode()
 PIPELINE = os.path.expanduser("~/ci-runner/pipeline.sh")
 LOG = os.path.expanduser("~/ci-runner/ci.log")
@@ -444,7 +448,7 @@ cat > ~/ci-runner/pipeline.sh << 'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_URL="git@codeberg.org:TWOJA_NAZWA/projekt-03.git"
+REPO_URL="git@github.com:wskz-devops-lab/projekt-03-TWOJ_LOGIN.git"
 WORKDIR="$HOME/ci-runner/workspace"
 BACKUP_DIR="$HOME/ci-runner/backups"
 APP_NAME="projekt-03"
@@ -458,7 +462,7 @@ log() { echo "[$(date +%FT%T)] $*"; }
 notify() {   # $1=status $2=wiadomość — pełna implementacja w sekcji 9
   local status="$1"; local msg="$2"
   log "POWIADOMIENIE [$status]: $msg"
-  # tu wpięcie Mattermost / e-mail (sekcja 9)
+  # tu wpięcie Zulipa / e-mail (sekcja 9)
 }
 
 fail() { notify "BŁĄD" "$1"; exit 1; }
@@ -555,9 +559,9 @@ systemctl --user enable --now ci-runner.service
 systemctl --user status ci-runner.service
 ```
 
-### 7.5. Konfiguracja webhooka w Codeberg
+### 7.5. Konfiguracja webhooka na GitHubie (lub Forgejo)
 
-W repozytorium: **Settings → Webhooks → Add Webhook → Forgejo/Gitea**.
+W repozytorium na GitHubie: **Settings → Webhooks → Add webhook** (na Forgejo: *Settings → Webhooks → Forgejo/Gitea*).
 
 - **Target URL:** `http://TWOJE_IP:8000/webhook`
 - **HTTP Method:** POST
@@ -692,40 +696,44 @@ Dzięki temu pipeline z Tutorialu II zyskuje deklaratywne, powtarzalne wdrożeni
 
 ---
 
-## 9. Powiadomienia — Mattermost i e-mail
+## 9. Powiadomienia — Zulip Bot API i e-mail
 
 Powiadomienie zamyka pętlę: człowiek dowiaduje się o wyniku bez zaglądania w logi. Uzupełniamy funkcję `notify` z Tutorialu II.
 
-### 9.1. Mattermost — incoming webhook
+### 9.1. Zulip — wiadomość do wybranego strumienia i wątku
 
-W Mattermoscie: **Integrations → Incoming Webhooks → Add** — wybierz kanał koła i skopiuj URL.
+W Zulipie (`https://zullip.zarnecki.org`): **Ustawienia osobiste → Boty → Dodaj nowego bota** (typ *Incoming webhook* lub *Generic bot*) — skopiuj jego `email` oraz `API key`.
 
 ```bash
 cat >> ~/ci-runner/pipeline.sh.notify << 'EOF'
 notify() {
   local status="$1"; local msg="$2"
-  local hook="${MATTERMOST_WEBHOOK:-}"
-  local icon=":white_check_mark:"; [ "$status" = "BŁĄD" ] && icon=":x:"
+  local icon="✅"; [ "$status" = "BŁĄD" ] && icon="❌"
   log "POWIADOMIENIE [$status]: $msg"
-  if [ -n "$hook" ]; then
-    curl -fsS -X POST -H 'Content-Type: application/json' \
-      -d "{\"text\":\"${icon} **CI ${status}** — ${msg}\"}" \
-      "$hook" >/dev/null || log "Nie udało się wysłać powiadomienia Mattermost"
+  if [ -n "${ZULIP_BOT_EMAIL:-}" ] && [ -n "${ZULIP_BOT_API_KEY:-}" ]; then
+    curl -fsS -u "${ZULIP_BOT_EMAIL}:${ZULIP_BOT_API_KEY}" \
+      -X POST "https://zullip.zarnecki.org/api/v1/messages" \
+      -d "type=stream" \
+      -d "to=projekty-cicd" \
+      -d "topic=dev i testy" \
+      --data-urlencode "content=${icon} **CI ${status}** — ${msg}" \
+      >/dev/null || log "Nie udało się wysłać powiadomienia na Zulipa"
   fi
 }
 EOF
-echo "# Zastąp funkcję notify w pipeline.sh powyższą wersją i ustaw MATTERMOST_WEBHOOK"
+echo "# Zastąp funkcję notify w pipeline.sh powyższą wersją i ustaw ZULIP_BOT_EMAIL + ZULIP_BOT_API_KEY"
 ```
 
-Ustaw adres webhooka jako zmienną środowiskową usługi (w pliku systemd z sekcji 7.4):
+Ustaw dane bota jako zmienne środowiskowe usługi (w pliku systemd z sekcji 7.4):
 
-```
-Environment=MATTERMOST_WEBHOOK=https://mattermost.example/hooks/xxxxxxxx
+```ini
+Environment=ZULIP_BOT_EMAIL=ci-bot@zullip.zarnecki.org
+Environment=ZULIP_BOT_API_KEY=xxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
 ### 9.2. E-mail — wariant awaryjny (SMTP)
 
-Gdy Mattermost jest niedostępny, warto mieć kanał zapasowy. Najprościej narzędziem `msmtp` lub `mail`:
+Gdy Zulip jest niedostępny, warto mieć kanał zapasowy. Najprościej narzędziem `msmtp` lub `mail`:
 
 ```bash
 # Instalacja (Debian/Ubuntu)
@@ -755,7 +763,7 @@ W funkcji `notify` wystarczy dla statusu `BŁĄD` dodatkowo wywołać `send_emai
 
 ### 9.3. Zasada projektowa
 
-Powiadomienie **sukcesu** może iść tylko na Mattermost (mniej hałasu). Powiadomienie **błędu** warto dublować (Mattermost + e-mail), bo to ono wymaga reakcji człowieka.
+Powiadomienie **sukcesu** może iść do wątku `dev i testy` (lub `produkcja`) na Zulipie. Powiadomienie **błędu** warto dublować (Zulip + e-mail), bo to ono wymaga reakcji człowieka.
 
 ---
 
@@ -795,17 +803,17 @@ Wdrożenie ma być zapisane w kodzie (skrypt/playbook w repozytorium), a nie w g
 
 Projekt spełniający wymagania podstawowe obejmuje:
 
-1. **Repozytorium na Codeberg** z aplikacją demonstracyjną, `Dockerfile`, testem i plikiem `README.md`.
-2. **Działający wyzwalacz** — Forgejo Actions (Tutorial I) **albo** własny odbiornik webhooków (Tutorial II).
+1. **Repozytorium na GitHubie** (w organizacji `wskz-devops-lab`) z aplikacją demonstracyjną, `Dockerfile`, testem i plikiem `README.md`.
+2. **Działający wyzwalacz** — GitHub Actions / Forgejo Actions (Tutorial I) **albo** własny odbiornik webhooków (Tutorial II).
 3. **Pipeline realizujący co najmniej: pobranie kodu → build → testy → wdrożenie.**
 4. **Zatrzymanie wdrożenia przy niepowodzeniu testów** (udokumentowany scenariusz „czerwony").
 
-### 11.2. Wymagania rozszerzone (poziom zaawansowany)
+### 11.2. Wymagania rozszerzone (poziom zaawansowany / DevSecOps `dev → main`)
 
 - **Backup poprzedniej wersji** przed wdrożeniem oraz **działający rollback** (demonstrowany na wersji, która nie wstaje).
 - **Weryfikacja stanu** nowej wersji przez endpoint `/health`.
-- **Powiadomienie o statusie** (Mattermost i/lub e-mail), różnicujące sukces i błąd.
-- **Wdrożenie przez Ansible** (Tutorial III) z idempotentnym playbookiem.
+- **Powiadomienie o statusie** (Zulip i/lub e-mail), różnicujące sukces i błąd.
+- **Wdrożenie przez Ansible** (Tutorial III) lub **przepływ `dev → main` z obrazami Distroless, skanowaniem Semgrep/Gitleaks/Trivy i SSH Base64** (zobacz gotowy przykład w [`demo-cicd-actions/testy_bezpieczenstwa_aplikacji/`](https://github.com/wskz-devops-lab/demo-cicd-actions/tree/main/testy_bezpieczenstwa_aplikacji)).
 
 ### 11.3. Struktura repozytorium projektu
 
@@ -866,14 +874,14 @@ Co było najtrudniejsze (najczęściej: rollback i obsługa błędów), co zrobi
 
 | Zasób                      | Adres                                                                 | Zakres                             |
 |----------------------------|-----------------------------------------------------------------------|------------------------------------|
-| Forgejo Actions            | https://forgejo.org/docs/latest/user/actions/                         | Natywne CI/CD w Codeberg           |
-| Codeberg CI                | https://docs.codeberg.org/ci/                                         | Stan i konfiguracja CI na Codeberg |
-| Gitea/Forgejo Webhooks     | https://docs.gitea.com/usage/webhooks                                 | Format zdarzeń i podpisy           |
+| GitHub Actions             | https://docs.github.com/actions                                       | Natywne CI/CD w organizacji koła   |
+| Forgejo Actions            | https://forgejo.org/docs/latest/user/actions/                         | Własny runner laboratoryjny        |
+| GitHub / Forgejo Webhooks  | https://docs.github.com/webhooks                                      | Format zdarzeń i podpisy           |
 | Git Documentation          | https://git-scm.com/doc                                               | Podstawy Git                       |
 | Docker Documentation       | https://docs.docker.com/                                              | Build i uruchomienie kontenerów    |
 | Ansible Documentation      | https://docs.ansible.com/                                             | Playbooki, moduły, idempotencja    |
 | community.docker (Ansible) | https://docs.ansible.com/ansible/latest/collections/community/docker/ | Moduły Docker dla Ansible          |
-| Mattermost Webhooks        | https://developers.mattermost.com/integrate/webhooks/incoming/        | Incoming webhooks                  |
+| Zulip REST API (Messages)  | https://zulip.com/api/send-message                                    | Powiadomienia CI/CD na wątki koła  |
 
 ### Dobre praktyki i przewodniki
 

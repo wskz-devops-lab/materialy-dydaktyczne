@@ -18,11 +18,10 @@ Ważne na start: **nie trzeba instalować wszystkiego naraz.** Na pierwsze zaję
 
 ### Konta i dostęp
 
-- **E-mail** podany w formularzu (do spraw formalnych i materiałów).
-- **Codeberg** — konto na platformie do repozytoriów: <https://codeberg.org>. Załóż je przed pracą projektową.
-- **Nextcloud / Nextcloud Talk** — dostęp do przestrzeni koła (materiały i spotkania); link i zasady są w pliku z informacjami dla uczestników.
-- **Mattermost** — bieżąca komunikacja i pytania techniczne.
-- (Opcjonalnie) komunikatory awaryjne wskazane w informacjach dla uczestników.
+- **E-mail** podany w [formularzu rekrutacyjnym WSKZ](https://forms.gle/5nTFwo6vqtw9uBt88) (do zaproszeń, spraw formalnych i materiałów).
+- **GitHub (organizacja `wskz-devops-lab`)** — konto na <https://github.com> z podpiętym kluczem SSH. Po wypełnieniu formularza otrzymasz zaproszenie do organizacji **`wskz-devops-lab`** (zespół `@wskz-devops-lab/studenci`), gdzie przez [Inkubator Projektów w Issues](https://github.com/wskz-devops-lab/.github/issues/new?template=01_zgloszenie_projektu.yml) bot automatycznie założy dla Ciebie repozytorium projektowe.
+- **Zulip (`https://zullip.zarnecki.org`)** — nasze główne centrum komunikacji technicznej (uporządkowane w strumienie i wątki tematyczne) oraz **główny kanał spotkań wideo online** (w wątku `spotkania online`). Imienne zaproszenie wysyła opiekun koła na maila.
+- **Nextcloud (`chmura.zarnecki.org`)** — kalendarz zapisów na środowe konsultacje, dodatkowa przestrzeń na pliki oraz zapasowy pokój wideokonferencyjny (Nextcloud Talk).
 
 ### Oprogramowanie bazowe
 
@@ -68,7 +67,7 @@ To fundament, na którym oprzemy większość projektów:
 - Nie wystawiaj usług testowych wprost na publiczny adres bez zabezpieczenia — do dostępu zdalnego używamy VPN/sieci nakładkowej (projekt 6).
 - Eksperymenty z bezpieczeństwem rób w **izolowanej sieci wirtualnej**, nie na sieci domowej.
 - Wyłączaj nieużywane maszyny wirtualne — oszczędzasz pamięć i baterię.
-- Każdy projekt prowadź w repozytorium na Codeberg i notuj kroki — to później Twoja dokumentacja i portfolio.
+- Każdy projekt prowadź w dedykowanym repozytorium w organizacji **`wskz-devops-lab` na GitHubie** (założonym automatycznie przez formularz Issues) i notuj kroki w `README.md` — to później Twoja dokumentacja i inżynierskie portfolio.
 
 ---
 
@@ -86,10 +85,10 @@ Dla każdego projektu podaję, co dodatkowo zainstalować i co przygotować pona
 - **Do zainstalowania:** Docker (Engine + Compose) lub Podman + `podman-compose`; Python 3.
 - **Do przygotowania:** prosta aplikacja do skonteneryzowania (może być przykładowa, np. mały serwis webowy) oraz pomysł na to, co usługa ma robić.
 
-### 3. Automatyczny build po zmianach w repozytorium
+### 3. Automatyczny build po zmianach w repozytorium (CI/CD & DevSecOps)
 
-- **Do zainstalowania:** Git, konto Codeberg, Docker, podstawy basha; runner/CI (np. Forgejo Actions na Codeberg) lub własny skrypt nasłuchujący webhooków; opcjonalnie Ansible.
-- **Do przygotowania:** repozytorium testowe, kanał powiadomień (e-mail lub Mattermost), prosty scenariusz „commit → build → test → powiadomienie”.
+- **Do zainstalowania:** Git, konto GitHub (w organizacji `wskz-devops-lab`), Docker lub Podman, Python 3 + `pytest`, podstawy basha; w wariancie rozszerzonym (Projekt 17 / DevSecOps): narzędzia analizy bezpieczeństwa (`ruff`, `bandit`, `pip-audit`, `trivy`, `semgrep`, `gitleaks`) oraz opcjonalnie Ansible.
+- **Do przygotowania:** repozytorium w organizacji `wskz-devops-lab` (wzorzec: [`demo-cicd-actions`](https://github.com/wskz-devops-lab/demo-cicd-actions)), potok w `.github/workflows/` (lub na naszym laboratoryjnym runnerze Forgejo `CT 100`), kanał powiadomień na **Zulipie** (wątek `dev i testy` oraz `produkcja`) lub e-mail, scenariusz `commit na dev → testy i bramki bezpieczeństwa → merge do main → build Distroless → wdrożenie z auto-rollbackiem`.
 
 ### 4. Prywatna chmura i własny office
 
@@ -166,13 +165,13 @@ Dla każdego projektu podaję, co dodatkowo zainstalować i co przygotować pona
 
 Żeby spokojnie zacząć, na start wystarczy:
 
-1. Działający komputer z włączoną wirtualizacją w BIOS/UEFI.
-2. Edytor kodu (VS Code lub VSCodium).
-3. Git z ustawionym imieniem i e-mailem oraz konto na Codeberg.
-4. Narzędzie do wirtualizacji (VirtualBox lub odpowiednik dla Twojego systemu) i pobrany obraz wybranej dystrybucji (np. Debian/Ubuntu albo AlmaLinux/Fedora — szczegóły w sekcji o wyborze dystrybucji).
+1. Działający komputer z włączoną wirtualizacją w BIOS/UEFI (lub dostęp do naszego zdalnego portalu VDI w przeglądarce).
+2. Edytor kodu (VS Code, VSCodium lub Zed).
+3. Git z ustawionym imieniem i e-mailem oraz konto na **GitHubie** dołączone do organizacji **`wskz-devops-lab`**.
+4. Narzędzie do wirtualizacji (VirtualBox, UTM lub KVM/QEMU) i pobrany obraz wybranej dystrybucji (Debian/Ubuntu albo AlmaLinux/Fedora — szczegóły w sekcji o wyborze dystrybucji).
 5. Docker albo Podman.
-6. Dostęp do Nextcloud Talk (spotkania) i Mattermost (komunikacja).
-7. Wygenerowana para kluczy SSH i menedżer haseł.
+6. Dostęp do komunikatora **Zulip** (`https://zullip.zarnecki.org` — bieżąca komunikacja w wątkach oraz spotkania online).
+7. Wygenerowana para kluczy SSH (`ed25519`) podpięta do GitHuba i menedżer haseł (KeePassXC / Bitwarden).
 
 Resztę — w tym narzędzia specyficzne dla wybranego projektu — instalujemy później, krok po kroku.
 
@@ -182,7 +181,7 @@ Resztę — w tym narzędzia specyficzne dla wybranego projektu — instalujemy 
 
 - Usług nie wystawiamy na publiczny adres bez zabezpieczenia; do zdalnego dostępu używamy VPN lub sieci nakładkowej.
 - Wszelkie eksperymenty „ofensywne” i honeypoty uruchamiamy wyłącznie w odizolowanym środowisku wirtualnym.
-- Sekrety (hasła, klucze, tokeny) trzymamy w menedżerze haseł lub dedykowanym narzędziu — **nigdy** w repozytorium kodu.
-- W razie wątpliwości, zanim coś wystawisz na świat — zapytaj na konsultacjach. Lepiej zapytać wcześniej niż naprawiać później.
+- Sekrety (hasła, klucze, tokeny) trzymamy w menedżerze haseł lub w `Settings → Secrets and variables → Actions` — **nigdy** w repozytorium kodu.
+- W razie wątpliwości, zanim coś wystawisz na świat — zapytaj na konsultacjach lub na Zulipie. Lepiej zapytać wcześniej niż naprawiać później.
 
-Przygotowałem też osobną, skróconą instrukcję instalacji krok po kroku dla najpopularniejszych systemów (Windows + WSL2, macOS, Linux) — znajdziecie w niej gotowy przepis na konfigurację zestawu minimalnego oraz na połączenie z Codebergiem. To wymagania wstępne, które będziemy wspólnie rozwijać przy kolejnych projektach.
+Przygotowałem też osobną, skróconą [instrukcję instalacji krok po kroku](./zestaw-minimalny.md) dla najpopularniejszych systemów (Windows + WSL2, macOS, Linux) — znajdziecie w niej gotowy przepis na konfigurację zestawu minimalnego, połączenie z organizacją `wskz-devops-lab` na GitHubie oraz automatyczne założenie repozytorium projektowego przez bota w Issues.
