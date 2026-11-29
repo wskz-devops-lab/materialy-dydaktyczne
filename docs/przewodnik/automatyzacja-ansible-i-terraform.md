@@ -182,7 +182,23 @@ Zarówno w środowisku Proxmox (Track A), jak i OpenNebula (Track B), studenci m
 
 ---
 
-## 6. Podsumowanie dla Studentów Koła
+## 6. Automatyzacja w Repozytoriach Koła (GitHub Actions — jak i po co działają)
+
+Poza automatyzacją serwerów (Ansible + Terraform), w naszej organizacji **`wskz-devops-lab`** na GitHubie używamy również **GitHub Actions** (pliki YAML w katalogu `.github/workflows/`). Każdy `git push` lub zgłoszenie w Issues automatycznie uruchamia zdefiniowane zadania w chmurze GitHuba:
+
+| Repozytorium | Plik workflow | Co robi automatycznie i po co? |
+| :--- | :--- | :--- |
+| **[`strona-kola`](https://github.com/wskz-devops-lab/strona-kola)** | `.github/workflows/deploy.yml` | Po każdej zmianie w kodzie portalu (`main`) instaluje zależności (`npm ci`), kompiluje aplikację React + Vite (`npm run build`) i publikuje wynik na **GitHub Pages** (`wskz-devops-lab.github.io/strona-kola/`). |
+| **[`materialy-dydaktyczne`](https://github.com/wskz-devops-lab/materialy-dydaktyczne)** | `.github/workflows/deploy.yml` | Po każdej edycji plików `.md` instaluje `mkdocs-material`, kompiluje całą Bazę Wiedzy (`mkdocs build`) i publikuje ją automatycznie pod adresem **`wskz-devops-lab.github.io/materialy-dydaktyczne/`**. |
+| **[`demo-cicd-actions`](https://github.com/wskz-devops-lab/demo-cicd-actions)** | `.github/workflows/ci.yml` + `deploy-cloudflare-worker.yml` | **Poziom 1 (Start):** testuje moduł `rocket_telemetry.py` równolegle na Pythonie 3.11 i 3.12 (`strategy.matrix`) oraz pokazuje automatyczne wdrożenie na **Cloudflare Workers**. |
+| **[`demo-cicd-actions/testy_bezpieczenstwa_aplikacji`](https://github.com/wskz-devops-lab/demo-cicd-actions/tree/main/testy_bezpieczenstwa_aplikacji)** | `.github/workflows/04..06` (wzorce DevSecOps `dev → main`) | **Poziom 2 (DevSecOps):** kompletny przykład aplikacji FastAPI + JS z 4 bramkami bezpieczeństwa na gałęzi `dev` (Pytest, Ruff, Bandit, Semgrep AST, Gitleaks, Trivy + SBOM), budową obrazów **Distroless** na `main`, wdrożeniem SSH z auto-rollbackiem i raportami na **Zulipa**. |
+| **[`.github`](https://github.com/wskz-devops-lab/.github)** | Inkubator Projektów (Issues) | Po wysłaniu przez studenta formularza zapisu na projekt (`01_zgloszenie_projektu.yml`), bot koła automatycznie zakłada dedykowane repozytorium `projekt-<temat>-<login>` i nadaje mu uprawnienia `Admin`. |
+
+> **Uwaga o ostrzeżeniu `Node.js 20 is deprecated`:** W logach GitHub Actions może pojawiać się żółty komunikat informujący, że oficjalne akcje w wersji `@v4` / `@v5` są tymczasowo uruchamiane przez GitHuba na nowszym środowisku Node 24. Jest to wyłącznie ostrzeżenie informacyjne po stronie GitHuba — **nie jest to błąd** i nie przerywa działania żadnego z potoków.
+
+---
+
+## 7. Podsumowanie dla Studentów Koła
 
 Opanowanie technologii **Ansible + Terraform + Klonowanie CoW**:
 1. Eliminuje żmudną, powtarzalną pracę ręczną.
