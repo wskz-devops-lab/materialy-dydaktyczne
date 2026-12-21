@@ -1,19 +1,17 @@
-# Warsztat Inżyniera AI: Skille, Orkiestracja, MCP i Pliki Sterujące
+# Warsztat inżyniera AI: skille, orkiestracja, MCP i pliki sterujące
 
-**Koło Naukowe DevOps & Virtualization Lab (WSKZ)**  
-*Dodatkowy przewodnik praktyczny: jak zamienić zwykły czat z LLM w powtarzalny, wieloagentowy warsztat inżynierski — w wariancie chmurowym (Claude Code, Antigravity) i lokalnym (Roo Code w VS Code + Ollama/vLLM).*
+Koło Naukowe DevOps & Virtualization Lab (WSKZ). Praktyczny przewodnik po pracy z agentami AI w wariancie chmurowym (Claude Code, Antigravity) i lokalnym (Roo Code w VS Code z Ollamą lub vLLM).
 
----
+## 1. Dlaczego sam czat przestaje wystarczać
 
-## 1. Dlaczego sam czat z AI przestaje wystarczać?
+Kopiowanie kodu między przeglądarką a edytorem działa przy krótkim skrypcie. W większym repozytorium szybko się sypie: model nie zna reszty plików, pisze rozwlekły, schematyczny tekst, a w każdej nowej rozmowie trzeba mu przypominać te same zasady projektu.
 
-Kopiowanie fragmentów kodu między przeglądarką a edytorem sprawdza się przy prostym skrypcie, ale zawodzi w realnych projektach: model gubi kontekst repozytorium, generuje szablonowy „AI slop” i za każdym razem trzeba mu tłumaczyć te same zasady projektu.
+Zamiast jednego długiego czatu lepiej rozdzielić pracę na cztery elementy:
 
-Nowoczesna praca z agentami AI opiera się na **czterech filarach**:
-1. **Skille (`SKILL.md`)** — reużywalne instrukcje proceduralne i standardy jakości ładowane na żądanie.
-2. **Konektory MCP (*Model Context Protocol*)** — ustandaryzowane wtyczki dające agentowi bezpieczny dostęp do zewnętrznych narzędzi (przeglądarki, bazy wiedzy, audio/wideo, ComfyUI, API).
-3. **Orkiestracja (Subagenty / Orchestrator)** — dzielenie dużego zadania na mniejsze, izolowane podzadania z czystym oknem kontekstu.
-4. **Pliki sterujące (`AGENTS.md`, `CLAUDE.md`, `.roorules`)** — stała „konstytucja” projektu wersjonowana w Gicie.
+1. Skille (`SKILL.md`), czyli krótkie procedury i wymagania ładowane tylko wtedy, gdy pasują do zadania.
+2. Konektory MCP (*Model Context Protocol*), które wystawiają agentowi konkretne funkcje zewnętrznych programów: przeglądarki, bazy artykułów, edytora wideo, generatora mowy czy ComfyUI.
+3. Orkiestrację, czyli dzielenie większego celu na osobne podzadania uruchamiane w czystym oknie kontekstu.
+4. Pliki sterujące wersjonowane w Gicie (`AGENTS.md`, `CLAUDE.md`, `.roorules`), które agent czyta na starcie sesji.
 
 ```mermaid
 flowchart LR
@@ -24,63 +22,56 @@ flowchart LR
     Orch --> MCP["Konektory MCP\nVoice Studio, DaVinci, ElevenLabs, ComfyUI, Playwright"]
 ```
 
----
+## 2. Wariant chmurowy: Claude Code i Antigravity
 
-## 2. Wariant Chmurowy: Claude Code i Antigravity
+Claude Code i Google Antigravity łączą modele chmurowe z bezpośrednim dostępem do terminala, plików projektu, przeglądarki i lokalnych skilli.
 
-Środowiska takie jak **Claude Code** oraz **Google Antigravity** łączą mocne modele chmurowe z bezpośrednim dostępem do terminala, plików, przeglądarki i ekosystemu skilli.
+### 2.1. Skille jakościowe i deweloperskie
 
-### 2.1. Podstawowy zestaw skilli jakościowych i developerskich
-
-| Skill / narzędzie | Do czego służy w praktyce? |
+| Skill lub narzędzie | Zastosowanie w praktyce |
 | :--- | :--- |
-| **`taste-skill` (`design-taste-frontend`)** | **Uwaga:** zainstalowany w `.agents/skills/design-taste-frontend` skill to dokładnie **`tasteskill 2.5.1`** (*anti-slop frontend skill*). Wymusza nowoczesny, autorski design stron bez szablonowego wyglądu „AI-made”, z realną weryfikacją w przeglądarce. |
-| **`no-ai-slop` & `humanizer`** | Usuwają typowe naleciałości tekstów generowanych przez LLM (sztuczne kontrasty „nie X, lecz Y”, nadmiar myślników, napuszone wstępy, puste podsumowania) — tekst brzmi naturalnie jak pisany przez inżyniera. |
-| **`unlazy` / `GSD` (*Get Shit Done*)** | Zestawy reguł i workflow wymuszające na agencie konkretne dowożenie zmian od planu do weryfikacji, zamiast zatrzymywania się na „stubach”, `TODO` i półśrodkach. |
-| **`find-skills` & `skill-creator`** | Odkrywanie gotowych skilli społeczności oraz szybkie pakowanie powtarzalnego procesu z własnego projektu w nowy plik `SKILL.md`. |
-| **`agent-browser` & `playwright-cli`** | Sterowanie prawdziwą przeglądarką: klikanie, wypełnianie formularzy, zrzuty ekranu, audyt konsoli i automatyczne testy E2E aplikacji webowych. |
-| **`mcp-builder`** | Przewodnik i szablony do szybkiego budowania własnych serwerów **MCP** (w Pythonie / TypeScript) łączących agenta z dowolnym lokalnym API lub aplikacją. |
-| **`modern-web-guidance` & `web-design-guidelines`** | Aktualne wzorce HTML/CSS/JS (Dialog, Popover, Container Queries, View Transitions, Dark Mode, dostępność WCAG) — eliminują przestarzałe nawyki z danych treningowych modeli. |
-| **`image-to-code` & `auditkit`** | Zamiana zrzutu ekranu/makiety bezpośrednio na działający komponent oraz szybki przekrojowy audyt jakości i bezpieczeństwa repozytorium. |
+| `taste-skill` (`design-taste-frontend`) | Zainstalowany w `.agents/skills/design-taste-frontend` skill to dokładnie `tasteskill 2.5.1`. Pilnuje spójnego projektu strony bez typowych szablonów z generatorów AI i wymaga sprawdzenia wyniku w prawdziwej przeglądarce. |
+| `no-ai-slop` i `humanizer` | Usuwają typowe nawyki modeli z tekstu: sztuczne kontrasty "nie X, lecz Y", nadmiar myślników, napuszone wstępy i puste podsumowania. |
+| `unlazy` / `GSD` (*Get Shit Done*) | Zestawy reguł wymuszające doprowadzenie zadania do końca (kod, testy, weryfikacja), bez zostawiania zaślepek i komentarzy `TODO`. |
+| `find-skills` i `skill-creator` | Wyszukiwanie gotowych skilli społeczności oraz zamiana własnego powtarzalnego procesu w nowy plik `SKILL.md`. |
+| `agent-browser` i `playwright-cli` | Sterowanie prawdziwą przeglądarką: klikanie, wypełnianie formularzy, zrzuty ekranu, podgląd konsoli i testy E2E. |
+| `mcp-builder` | Szablony i instrukcje do pisania własnych serwerów MCP w Pythonie lub TypeScript pod dowolne lokalne API. |
+| `modern-web-guidance` i `web-design-guidelines` | Aktualne wzorce HTML, CSS i JS (Dialog, Popover, Container Queries, View Transitions, tryb ciemny, dostępność WCAG), dzięki którym agent nie powiela przestarzałych wzorców z danych treningowych. |
+| `image-to-code` i `auditkit` | Przerabianie zrzutów ekranu lub makiet na kod oraz szybki audyt jakości i bezpieczeństwa repozytorium. |
 
-### 2.2. Skille naukowe i badawcze (Antigravity Science)
+### 2.2. Skille naukowe i badawcze (Antigravity)
 
-W Antigravity mamy gotowy pakiet pluginów **`scientific-literature`** oraz **`science-overview`**, przydatny studentom przy pracach dyplomowych, przeglądach literatury i projektach badawczych:
+W Antigravity działają pluginy `scientific-literature` oraz `science-overview`, przydatne przy pracach dyplomowych i przeglądach literatury.
 
-* **Wyszukiwanie publikacji:** `literature-search-arxiv` (preprinty CS/AI/fizyka), `literature-search-openalex` (baza cytowań, DOI, h-index), `literature-search-biorxiv`, `literature-search-europepmc`, `pubmed-database`, `clinical-trials-database`, `openfda-database`.
-* **Pobieranie i przetwarzanie prac:** `paper-finder` (pobieranie PDF/XML/LaTeX/suplementów) oraz `paper-processing` (rozbicie PDF i tabel na ustrukturyzowane fragmenty z koordynatami cytowań).
-* **Audyt bibliografii i faktów:** `citation-checker` + interaktywny `citation-check-viewer` — wykrywa zmyślone referencje (halucynacje bibliograficzne!), weryfikuje metadane w CrossRef/OpenAlex i sprawdza, czy cytowany artykuł faktycznie potwierdza przypisane mu twierdzenie.
-* **Kuracja danych:** `dataset-curator` + `curated-dataset-viewer` — ekstrakcja ustrukturyzowanych pomiarów z wielu artykułów do JSON/CSV/Excela z cytatami źródłowymi.
+Do wyszukiwania publikacji służą `literature-search-arxiv` (preprinty CS, AI i fizyki), `literature-search-openalex` (metadane, DOI, cytowania, h-index), `literature-search-biorxiv`, `literature-search-europepmc`, `pubmed-database`, `clinical-trials-database` oraz `openfda-database`. Pełne pliki PDF, XML lub źródła LaTeX pobiera `paper-finder`, a `paper-processing` rozbija je na fragmenty tekstu, tabele i figury z koordynatami w dokumencie.
 
-### 2.3. Pakiet SEO / GEO i dokumenty biurowe (Claude Skills)
+Przy pisaniu pracy szczególnie przydają się dwa narzędzia z własnymi podglądami: `citation-checker` (`citation-check-viewer`), który wyłapuje zmyślone pozycje w bibliografii, sprawdza metadane w CrossRef i OpenAlex oraz porównuje cytowane twierdzenie z treścią PDF-a, a także `dataset-curator` (`curated-dataset-viewer`), wyciągający konkretne pomiary z wielu artykułów do JSON, CSV lub Excela wraz z cytatami źródłowymi.
 
-W lokalnym katalogu skilli Claude (`~/.claude/skills/`) znajduje się również bogaty zestaw narzędzi wykraczających poza sam kod:
-* **SEO i GEO (*Generative Engine Optimization*):** niemal 30 wyspecjalizowanych skilli i definicji subagentów (`seo-audit`, `seo-technical`, `seo-geo` pod cytowalność w wyszukiwarkach AI, `seo-schema`, `seo-sitemap`, `seo-sxo`, `seo-page`, `seo-agentic`, `seo-performance`) — świetne do audytu stron projektów studenckich i portali WWW.
-* **Automatyzacja dokumentów i badań:** `pdf`, `docx`, `pptx`, `xlsx`, `deep-research`, `chrome-browser`.
+### 2.3. Pakiet SEO/GEO i dokumenty biurowe w Claude
 
-### 2.4. Konektory MCP — łączenie agenta ze światem audio, wideo i grafiki
+W lokalnym katalogu skilli Claude (`~/.claude/skills/`) siedzi blisko 30 skilli i subagentów pod SEO oraz GEO (*Generative Engine Optimization*, czyli widoczność treści w wyszukiwarkach AI). Do audytu stron projektów studenckich przydają się m.in. `seo-audit`, `seo-technical`, `seo-geo`, `seo-schema`, `seo-sitemap`, `seo-sxo`, `seo-page`, `seo-agentic` i `seo-performance`. Obok nich dostępne są skille do pracy z dokumentami i badaniami: `pdf`, `docx`, `pptx`, `xlsx`, `deep-research` oraz `chrome-browser`.
 
-Protokół **MCP (*Model Context Protocol*)** pozwala podpiąć do agenta dowolne narzędzie kreatywne lub produkcyjne jako zestaw wywoływanych funkcji:
+### 2.4. Konektory MCP do audio, wideo i grafiki
 
-| Konektor MCP | Zastosowanie i potencjał projektowy |
+Protokół MCP pozwala podpiąć do agenta lokalne lub chmurowe aplikacje jako zestaw narzędzi wywoływanych z kodu albo promptu.
+
+| Konektor MCP | Do czego służy |
 | :--- | :--- |
-| **Voice Studio MCP (`voicestudio`)** | Lokalny serwer MCP do syntezy mowy, generowania lektora, podcastów i materiałów dydaktycznych — **świetny temat na własny projekt studencki (S6 / Projekt 11)** łączący lokalne modele TTS z agentem! |
-| **ElevenLabs MCP** | Chmurowa synteza głosu wysokiej jakości, klonowanie barwy głosu, efekty dźwiękowe i generowanie ścieżek lektorskich z poziomu promptu. |
-| **DaVinci Resolve MCP** | Automatyzacja montażu wideo: cięcie klipów, układanie osi czasu, dodawanie napisów i znaczników bezpośrednio z agenta AI. |
-| **ComfyUI MCP** | Uruchamianie lokalnych grafów generowania obrazu/wideo (Flux, SDXL, Wan) na własnym GPU bezpośrednio z workflow agenta. |
-| **Pinokio / Gepeto** | Uruchamianie i pakowanie lokalnych aplikacji AI (ComfyUI, TTS, narzędzia audio/wideo) jako 1-klikowych launcherów. |
+| Voice Studio MCP (`voicestudio`) | Lokalny serwer MCP do syntezy mowy, nagrywania lektora, podcastów i materiałów dydaktycznych. Dobry temat na własny projekt w kole (S6 lub Projekt 11), łączący lokalny model TTS z agentem. |
+| ElevenLabs MCP | Chmurowa synteza głosu, klonowanie barwy i generowanie efektów dźwiękowych z poziomu narzędzi agenta. |
+| DaVinci Resolve MCP | Automatyzacja montażu wideo: cięcie klipów, układanie osi czasu, dodawanie napisów i znaczników. |
+| ComfyUI MCP | Uruchamianie lokalnych grafów generowania obrazu i wideo (Flux, SDXL, Wan) na własnym GPU bezpośrednio z zadania agenta. |
+| Pinokio i Gepeto | Uruchamianie i pakowanie lokalnych aplikacji AI (ComfyUI, TTS, narzędzia audio i wideo) jako 1-klikowych launcherów. |
 
----
+## 3. Wariant lokalny: Roo Code w VS Code i tryb Orchestrator
 
-## 3. Wariant Lokalny: Roo Code w VS Code i tryb Orchestrator
+Jeśli chcesz pracować w pełni lokalnie (na własnym GPU przez Ollamę, vLLM lub LM Studio, bez płacenia za tokeny) albo swobodnie mieszać modele od różnych dostawców, zainstaluj w Visual Studio Code wtyczkę Roo Code.
 
-Jeśli chcesz pracować **w pełni lokalnie (prywatność, zero kosztów tokenów, własne GPU z Ollama / vLLM / LM Studio)** albo elastycznie łączyć różne modele bez przywiązania do jednego dostawcy, jedną z najlepszych wtyczek do **Visual Studio Code** jest **Roo Code**.
+### Jak działa tryb Orchestrator (Boomerang Tasks)
 
-### Dlaczego Roo Code + tryb `Orchestrator` to przełom?
+W zwykłym czacie wszystko dzieje się w jednym wątku. Po dwudziestu czy trzydziestu wiadomościach historia puchnie, stare błędy mieszają się z aktualnym kodem, a lokalne modele 8B-32B zaczynają gubić wątek.
 
-Większość początkujących uruchamia jeden długi wątek czatu do całego projektu. Po 20–30 wiadomościach okno kontekstu puchnie, model zaczyna mieszać stare błędy z nowymi, a lokalne modele 8B–32B gubią wątek.
-
-**Tryb `Orchestrator` (tzw. *Boomerang Tasks*) w Roo Code rozwiązuje ten problem u podstaw:**
+Tryb `Orchestrator` w Roo Code rozbija większe zadanie na mniejsze kroki i deleguje każdy z nich do osobnego trybu z czystym oknem kontekstu:
 
 ```mermaid
 flowchart TD
@@ -93,34 +84,34 @@ flowchart TD
     Debug -->|Raport z testów| Orch
 ```
 
-### Co zyskujesz w praktyce?
-1. **Izolowany, czysty kontekst dla każdego kroku:** `Orchestrator` przekazuje podzadaniu tylko to, co potrzebne, a po zakończeniu otrzymuje zwięzłe podsumowanie (jak bumerang). Dzięki temu nawet lokalny model na 16 GB VRAM pracuje ostro i precyzyjnie.
-2. **Różne modele do różnych trybów (Profile API):** możesz przypisać mocniejszy model (np. chmurowy lub większy lokalny `gpt-oss:20b` / `qwen2.5-coder:32b`) do `Orchestrator` i `Architect`, a lekki, błyskawiczny model lokalny (np. `qwen2.5-coder:7b` / `14b` z Ollamy) do `Code` i `Ask`.
-3. **Pełna kontrola nad uprawnieniami:** dla każdego trybu ustawiasz, czy wolno mu tylko czytać pliki (`Architect`, `Ask`), czy także edytować kod i wykonywać komendy w terminalu (`Code`, `Debug`).
-4. **Własne tryby (*Custom Modes*):** w pliku `.roomodes` możesz zdefiniować np. tryb `DevSecOps Reviewer` (tylko odczyt + audyt Dockerfile/compose) albo `Docs Writer` (pisanie wyłącznie w katalogu `docs/`).
+Każdy podagent dostaje tylko te informacje, których potrzebuje do swojego etapu, a po zakończeniu odsyła `Orchestratorowi` krótkie podsumowanie (stąd nazwa *Boomerang Tasks*). W praktyce daje to cztery konkretne korzyści:
 
-### Szybka konfiguracja Roo Code z lokalną Ollamą (3 kroki)
-1. W VS Code zainstaluj rozszerzenie **Roo Code** (`RooVeterinaryInc.roo-cline`).
-2. W ustawieniach Roo Code dodaj profil **API Provider: Ollama** (adres `http://127.0.0.1:11434`, model np. `qwen2.5-coder:14b` lub `gpt-oss:20b`, ustaw większy `Context Window` np. `32768`).
-3. Przełącz tryb w dolnym pasku Roo Code na **`Orchestrator`** i podaj konkretny cel wraz z warunkiem zakończenia (np. *„Zaimplementuj endpoint `/health`, dodaj `healthcheck` w `compose.yaml` i zweryfikuj przez `pytest`”*).
+1. Lokalny model na karcie 16 GB VRAM nie dławi się historią sprzed godziny, bo pracuje w krótkim, czystym kontekście.
+2. Możesz przypisać różne profile API do różnych trybów: mocniejszy model (chmurowy albo lokalny `gpt-oss:20b` / `qwen2.5-coder:32b`) do `Orchestrator` i `Architect`, a szybszy model lokalny (np. `qwen2.5-coder:7b` lub `14b` z Ollamy) do `Code` i `Ask`.
+3. Dla każdego trybu osobno decydujesz o uprawnieniach: `Architect` i `Ask` tylko czytają pliki, natomiast `Code` i `Debug` mogą edytować kod i uruchamiać polecenia w terminalu.
+4. W pliku `.roomodes` zdefiniujesz własne tryby, na przykład `DevSecOps Reviewer` (tylko odczyt i audyt `Dockerfile` / `compose.yaml`) albo `Docs Writer` ograniczony do katalogu `docs/`.
 
----
+### Konfiguracja Roo Code z lokalną Ollamą
 
-## 4. Pliki Sterujące Agentami (`AGENTS.md`, `CLAUDE.md`, `.roorules`, `SKILL.md`)
+1. W VS Code zainstaluj rozszerzenie Roo Code (`RooVeterinaryInc.roo-cline`).
+2. W ustawieniach dodaj profil `API Provider: Ollama`, podaj adres `http://127.0.0.1:11434`, wybierz model (np. `qwen2.5-coder:14b` lub `gpt-oss:20b`) i zwiększ `Context Window` (np. do `32768`).
+3. Na dolnym pasku Roo Code przełącz tryb na `Orchestrator` i podaj konkretny cel wraz ze sposobem sprawdzenia, np. "Zaimplementuj endpoint `/health`, dodaj `healthcheck` w `compose.yaml` i zweryfikuj przez `pytest`".
 
-Największa różnica między chaotycznym „vibe codingiem” a profesjonalną pracą z AI to **pliki sterujące trzymane w repozytorium Git**. Agent czyta je automatycznie na starcie sesji i od razu zna zasady projektu.
+## 4. Pliki sterujące agentami (`AGENTS.md`, `CLAUDE.md`, `.roorules`, `SKILL.md`)
 
-### 4.1. Mapa plików sterujących w popularnych narzędziach
+Zamiast powtarzać te same wymagania w każdym prompcie, zapisz je w repozytorium Git. Agent wczyta je automatycznie przy uruchomieniu.
 
-| Plik / katalog | Narzędzie | Do czego służy? |
+### 4.1. Jakie pliki czytają poszczególne narzędzia
+
+| Plik lub katalog | Narzędzie | Zastosowanie |
 | :--- | :--- | :--- |
-| **`AGENTS.md`** | **Otwarty standard** (Codex, Antigravity, Roo Code, wiele IDE) | Uniwersalna instrukcja projektu: architektura, komendy build/test, konwencje kodu i zakazy. |
-| **`CLAUDE.md`** | **Claude Code** | Pamięć projektu i reguły pracy dla Claude (często wskazuje lub uzupełnia `AGENTS.md`). |
-| **`GEMINI.md` / `.agents/rules/`** | **Antigravity / Gemini CLI** | Reguły projektu i globalne preferencje użytkownika. |
-| **`.roorules` / `.roo/rules/`** | **Roo Code (VS Code)** | Reguły globalne lub per tryb (np. `.roo/rules-code/`, `.roo/rules-architect/`). |
-| **`.agents/skills/<nazwa>/SKILL.md`** | **Wspólny format skilli** | Procedura wielokrotnego użytku z metadanymi YAML (`name`, `description`) ładowana tylko wtedy, gdy zadanie pasuje do opisu. |
+| `AGENTS.md` | Otwarty standard (Codex, Antigravity, Roo Code i część IDE) | Główna instrukcja repozytorium: architektura, komendy build/test, konwencje i zakazy. |
+| `CLAUDE.md` | Claude Code | Pamięć projektu i reguły pracy dla Claude; często uzupełnia lub wskazuje `AGENTS.md`. |
+| `GEMINI.md` / `.agents/rules/` | Antigravity / Gemini CLI | Reguły projektu oraz globalne preferencje użytkownika. |
+| `.roorules` / `.roo/rules/` | Roo Code (VS Code) | Reguły globalne lub przypisane do konkretnego trybu (np. `.roo/rules-code/`, `.roo/rules-architect/`). |
+| `.agents/skills/<nazwa>/SKILL.md` | Wspólny format skilli | Procedura z nagłówkiem YAML (`name`, `description`), ładowana dopiero wtedy, gdy zadanie pasuje do opisu. |
 
-### 4.2. Wzorzec dobrego pliku `AGENTS.md` (gotowiec do repozytorium studenckiego)
+### 4.2. Przykładowy plik `AGENTS.md` do repozytorium projektu
 
 Umieść taki plik w katalogu głównym swojego repozytorium `projekt-...`:
 
@@ -143,9 +134,9 @@ Umieść taki plik w katalogu głównym swojego repozytorium `projekt-...`:
 - Pracuj na osobnym branchu i przed commitem pokaż `git diff`.
 ```
 
-### 4.3. Anatomia własnego pliku `SKILL.md`
+### 4.3. Przykład własnego pliku `SKILL.md`
 
-Jeśli zauważysz, że często prosisz agenta o to samo (np. audyt `Dockerfile` pod kątem bezpieczeństwa albo generowanie raportu z laboratorium), zapisz to jako skill w `.agents/skills/moj-audyt-docker/SKILL.md`:
+Jeśli często prosisz agenta o to samo, na przykład o audyt `Dockerfile` albo przygotowanie raportu z laboratorium, zapisz procedurę w `.agents/skills/moj-audyt-docker/SKILL.md`:
 
 ```markdown
 ---
@@ -163,10 +154,8 @@ description: Audytuje Dockerfile i compose.yaml pod kątem bezpieczeństwa (non-
 3. Zwróć krótką tabelę: Plik | Problem | Konkretna poprawka.
 ```
 
----
+## 5. Od czego zacząć w kole
 
-## 5. Podsumowanie — jak zacząć w kole?
-
-1. **Na co dzień w VS Code (lokalnie lub hybrydowo):** zainstaluj **Roo Code**, podepnij Ollamę lub API i przetestuj tryb **`Orchestrator`** na swoim projekcie z koła.
-2. **W każdym repozytorium projektu:** dodaj krótki **`AGENTS.md`** (lub `CLAUDE.md`) z komendami testów i zasadami bezpieczeństwa — od razu podniesiesz jakość generowanego kodu.
-3. **W wariancie chmurowym (Claude Code / Antigravity):** korzystaj ze skilli jakościowych (`design-taste-frontend`, `humanizer`, `modern-web-guidance`, `playwright-cli`), pakietu naukowego (`literature-search-arxiv`, `citation-checker`) oraz eksperymentuj z własnymi konektorami **MCP** (np. **Voice Studio**, **ComfyUI**, **DaVinci Resolve**).
+1. Zainstaluj Roo Code w VS Code, podepnij lokalną Ollamę (albo API) i sprawdź tryb `Orchestrator` na jednym zadaniu w swoim projekcie.
+2. Dodaj w repozytorium krótki plik `AGENTS.md` z komendami testów i zasadami bezpieczeństwa.
+3. W pracy chmurowej (Claude Code lub Antigravity) przetestuj skille jakościowe (`design-taste-frontend`, `humanizer`, `modern-web-guidance`, `playwright-cli`), pakiet naukowy (`literature-search-arxiv`, `citation-checker`) oraz własny konektor MCP, na przykład pod Voice Studio, ComfyUI albo DaVinci Resolve.
