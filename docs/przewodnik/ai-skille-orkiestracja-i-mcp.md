@@ -245,15 +245,19 @@ description: Audytuje Dockerfile i compose.yaml pod kątem bezpieczeństwa (non-
 3. Zwróć krótką tabelę: Plik | Problem | Konkretna poprawka.
 ```
 
-### 4.4. Minimalny własny serwer MCP w Pythonie (`FastMCP`)
+### 4.4. Minimalny własny serwer MCP w Pythonie (`MCPServer` / `FastMCP`)
 
-Zbudowanie prostego konektora MCP (np. do podglądu statusu własnego homelabu albo sterowania lokalnym syntezatorem mowy) zajmuje kilkanaście linijek kodu w Pythonie z biblioteką `mcp`:
+Zbudowanie prostego konektora MCP (np. do podglądu statusu własnego homelabu albo sterowania lokalnym syntezatorem mowy) zajmuje kilkanaście linijek kodu w Pythonie z biblioteką `mcp` (zgodność z `mcp` 2.x i starszym 1.x):
 
 ```python
-from mcp.server.fastmcp import FastMCP
 import subprocess
 
-mcp = FastMCP("homelab-status")
+try:
+    from mcp.server.mcpserver import MCPServer as Server
+except ImportError:
+    from mcp.server.fastmcp import FastMCP as Server
+
+mcp = Server("homelab-status")
 
 @mcp.tool()
 def docker_ps() -> str:
@@ -265,10 +269,89 @@ def docker_ps() -> str:
     return res.stdout or res.stderr
 
 if __name__ == "__main__":
-    mcp.run()
+    mcp.run(transport="stdio")
 ```
 
-Takie narzędzie możesz podpiąć jednocześnie do Claude Code, Antigravity i Zoo Code.
+Takie narzędzie możesz podpiąć jednocześnie do Claude Code, Antigravity, Zoo Code i Chatboxa.
+
+### 4.5. Przykład kompletny krok po kroku: serwer MCP tylko do odczytu dla Proxmox VE (`PVEAuditor`)
+
+Jednym z najpraktyczniejszych zastosowań własnego MCP w laboratorium jest podgląd stanu klastra Proxmox VE z poziomu agenta AI (Claude Code, Google Antigravity, Zoo Code albo lokalnego Chatboxa z Ollamą), bez jakiejkolwiek możliwości modyfikacji maszyn wirtualnych.
+
+Gotowy, przetestowany skrypt i plik konfiguracyjny znajdują się w repozytorium koła w katalogu [`architektura-proxmox/mcp_readonly/`](https://github.com/wskz-devops-lab/architektura-proxmox/tree/main/mcp_readonly).
+
+Bezpieczeństwo opiera się na dwóch niezależnych warstwach:
+1. Po stronie Proxmoxa tworzysz dedykowanego użytkownika i API Token z wbudowaną rolą `PVEAuditor` (tylko odczyt) oraz flagą `--privsep=1`. Nawet przy błędnej odpowiedzi modelu sam hiperwizor odrzuci każde `POST`, `PUT` lub `DELETE` kodem `403 Forbidden`.
+2. Po stronie serwera MCP kod (`proxmox_readonly_mcp.py`) wykonuje wyłącznie zapytania HTTP `GET`, waliduje nazwy węzłów i zwraca krótki, uporządkowany JSON (ważne przy lokalnych modelach 8B-20B w Chatboxie, którym surowe zrzuty API szybko zapychają kontekst).
+
+#### Krok 1: Utwórz token tylko do odczytu na węźle Proxmox VE
+
+Zaloguj się na węzeł Proxmox jako `root` i wykonaj:
+
+```bash
+pveum user add mcp-audit@pve --comment "Read-only MCP telemetry"
+pveum user token add mcp-audit@pve readonly --privsep=1
+pveum aclmod / -user mcp-audit@pve -role PVEAuditor
+pveum aclmod / -token 'mcp-audit@pve!readonly' -role PVEAuditor
+```
+
+Zapisz wyświetlony sekret (`value`), ponieważ Proxmox pokazuje go tylko raz.
+
+#### Krok 2: Pobierz skrypt i uzupełnij `.env`
+
+```bash
+git clone git@github.com:wskz-devops-lab/architektura-proxmox.git
+cd architektura-proxmox/mcp_readonly
+cp .env.example .env
+```
+
+W pliku `.env` (ignorowanym przez `.gitignore`) wpisz adres Proxmoxa i wygenerowany token:
+
+```dotenv
+PROXMOX_URL=https://192.168.122.10:8006
+PROXMOX_TOKEN_ID=mcp-audit@pve!readonly
+PROXMOX_TOKEN_SECRET=WKLEJ_SEKRET_TOKENA
+PROXMOX_VERIFY_SSL=false
+MCP_TRANSPORT=stdio
+```
+
+Serwer wystawia sześć narzędzi wyłącznie odczytowych: `cluster_overview`, `list_guests`, `storage_usage`, `recent_tasks` (z filtrem `errors_only=True`), `node_health_summary` oraz `quick_alerts`.
+
+#### Krok 3: Podepnij serwer do agenta lub Chatboxa
+
+Wariant lokalny (`stdio`, działa w Claude Code, Antigravity, Zoo Code i Chatbox Desktop):
+
+```json
+{
+  "mcpServers": {
+    "proxmox-readonly": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--with-requirements",
+        "/PEŁNA/ŚCIEŻKA/architektura-proxmox/mcp_readonly/requirements.txt",
+        "python3",
+        "/PEŁNA/ŚCIEŻKA/architektura-proxmox/mcp_readonly/proxmox_readonly_mcp.py"
+      ]
+    }
+  }
+}
+```
+
+Wariant sieciowy po LAN lub WireGuard (`streamable-http`, wygodny dla zdalnego Chatboxa z lokalną Ollamą):
+
+```bash
+MCP_TRANSPORT=streamable-http MCP_HOST=127.0.0.1 MCP_PORT=8765 \
+  uv run --with-requirements requirements.txt python3 proxmox_readonly_mcp.py
+```
+
+Wystaw usługę wyłącznie w sieci VPN (WireGuard lub Tailscale) albo za reverse proxy z TLS i hasłem, a w Chatboxie wskaż adres `http://<ADRES_VPN>:8765/mcp`.
+
+Po podpięciu możesz pytać agenta wprost:
+- "Uruchom `quick_alerts` na Proxmoxie i wypisz, czy coś wymaga uwagi."
+- "Które kontenery LXC i VM zajmują najwięcej pamięci RAM na `pve-node-01`?"
+- "Sprawdź ostatnie błędy zadań na `pve-node-01`, szczególnie z nocnych backupów."
+- "Ile wolnego miejsca zostało na pulach `local-lvm` i ZFS?"
 
 ## 5. Od czego zacząć w kole
 
