@@ -9,26 +9,70 @@ Kopiowanie fragmentów kodu między przeglądarką a edytorem wystarcza przy kr�
 Rozwiązaniem jest rozdzielenie pracy na cztery elementy:
 
 1. Skille (`SKILL.md`), czyli krótkie procedury i wymagania ładowane dopiero wtedy, gdy pasują do zadania (*progressive disclosure*). Dzięki temu nie zapychają okna kontekstu, gdy nie są potrzebne.
-2. Konektory MCP (*Model Context Protocol*), które podpinają do agenta żywe narzędzia i zewnętrzne programy (przeglądarkę, bazę publikacji, edytor wideo, syntezator mowy, ComfyUI, własne API).
+2. Konektory MCP (*Model Context Protocol*), które podpinają do agenta żywe narzędzia i zewnętrzne programy (przeglądarkę, bazę publikacji, generatory multimediów, edytor wideo, syntezator mowy, ComfyUI, własne API).
 3. Orkiestrację, czyli podział dużego zadania na mniejsze, izolowane podzadania uruchamiane w świeżym oknie kontekstu.
-4. Pliki sterujące wersjonowane w Gicie (`AGENTS.md`, `CLAUDE.md`, reguły Zoo Code), które agent czyta automatycznie przy uruchomieniu.
+4. Pliki sterujące wersjonowane w Gicie (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, reguły Zoo Code), które agent czyta automatycznie przy uruchomieniu.
 
 ```mermaid
 flowchart LR
-    Rules["Pliki sterujące\n(AGENTS.md / CLAUDE.md / reguły Zoo Code)"] --> Orch["Orkiestrator\n(Antigravity / Claude / Zoo Code)"]
+    Rules["Pliki sterujące\n(AGENTS.md / CLAUDE.md / GEMINI.md / Zoo Code)"] --> Orch["Orkiestrator\n(Antigravity / Claude / Zoo Code)"]
     Skills["Skille (SKILL.md)\nDesign, Security, SEO, Nauka"] --> Orch
     Orch --> Cloud["Wariant Chmurowy\n(Claude Code / Antigravity)"]
     Orch --> Local["Wariant Lokalny\n(VS Code + Zoo Code + Ollama/vLLM)"]
-    Orch --> MCP["Konektory MCP\nVoice Studio, DaVinci, ElevenLabs, ComfyUI, Playwright"]
+    Orch --> MCP["Konektory MCP\nVoice Studio, davinci.ai, Resolve, ElevenLabs, ComfyUI, Context7"]
 ```
 
-Różnica między skillem a serwerem MCP jest prosta: **skill uczy agenta, jak wykonać procedurę krok po kroku**, natomiast **MCP daje mu nowe narzędzia i dostęp do zewnętrznych danych**. W praktyce najczęściej łączy się oba mechanizmy.
+Różnica między skillem a serwerem MCP jest prosta: skill uczy agenta, jak wykonać procedurę krok po kroku, natomiast MCP daje mu nowe narzędzia i dostęp do zewnętrznych danych. W praktyce najczęściej łączy się oba mechanizmy.
 
-## 2. Wariant chmurowy: Claude Code i Google Antigravity
+## 2. Wariant chmurowy: Google Antigravity i Claude Code
 
-Claude Code i Google Antigravity łączą mocne modele chmurowe z bezpośrednim dostępem do terminala, plików repozytorium, przeglądarki oraz lokalnych skilli. Nowe skille społeczności można wyszukiwać i instalować z terminala przez ekosystem `find-skills` (np. `npx skills find`), a własne trzymać w `.agents/skills/` (wspólny katalog między narzędziami) lub `.claude/skills/`.
+### 2.1. Jak pracować w Google Antigravity (modele, Orchestrator i ustawienia)
 
-### 2.1. Skille jakościowe i deweloperskie
+Google Antigravity łączy edytor, terminal, wbudowaną przeglądarkę i system subagentów z własnymi modelami oraz możliwością przełączania poziomów rozumowania (*thinking levels*):
+
+| Model w Antigravity | Charakterystyka i kiedy go wybrać |
+| :--- | :--- |
+| Gemini 4 Neon | Flagowy model rozumujący z regulacją wysiłku (`Low`, `Medium`, `High`, `Extra` / `xhigh`). Dobry do trudnej architektury, debugowania i długich refaktoryzacji. |
+| Gemini 4 Carbon | Mocny model ogólny do codziennej pracy programistycznej i analizy kodu. |
+| Gemini 4 Hydrogen | Szybki, lekki model dostępny we wszystkich planach (w tym darmowym). Sprawdza się w prostych edycjach i szybkich pytaniach. |
+| Orchestrator (`Orchestrator (Neon)` / `Orchestrator (Carbon)`) | Tryb dwumodelowy: paruje silny model planujący (Neon lub Carbon) z szybszym modelem wykonawczym (Hydrogen). Planer dzieli zadanie i pilnuje architektury, a wykonawca szybko realizuje konkretne kroki. |
+
+Przydatne skróty (slash commands) w Antigravity:
+- `/plan` i `/grill-me`: zaplanowanie zmian krok po kroku albo krótki wywiad przed kodowaniem, żeby doprecyzować decyzje projektowe.
+- `/boost`: głębsza analiza, wieloperspektywiczne podejście i rygorystyczna weryfikacja przy trudnych problemach.
+- `/teamwork` i `/swarm`: praca na wielu równoległych agentach w większych zadaniach.
+- `/goal`: tryb dla długich, wieloetapowych zadań wymagających pełnego dowiezienia celu.
+- `/compact`: kompresja długiego wątku w celu zwolnienia okna kontekstu.
+- `/learn` i `/plugin`: utrwalenie wypracowanych reguł oraz zarządzanie pluginami (np. `scientific-literature`, `modern-web-guidance`).
+
+Hierarchia ładowania personalizacji w Antigravity (od najwyższego priorytetu):
+1. Katalog projektu (`.agents/rules/`, `.agents/skills/`, `AGENTS.md`, `GEMINI.md` przeszukiwane w górę do katalogu `.git`).
+2. Jawne konfiguracje `skills.json` i `plugins.json` w projekcie.
+3. Globalna konfiguracja użytkownika w `~/.gemini/config/` (w tym pluginy i `mcp_config.json`).
+4. Skille wbudowane w aplikację.
+
+### 2.2. Jak pracować ze skillami w Claude Code i jak sprawdzić, co już masz
+
+W Claude Code skille zapisuje się jako foldery zawierające plik `SKILL.md` (z metadanymi YAML na górze i procedurą w Markdownie). Nazwa folderu staje się komendą wywołania.
+
+Gdzie Claude Code i współdzielone narzędzia trzymają skille:
+- `~/.claude/skills/`: globalne skille użytkownika (w tym podkatalog `~/.claude/skills/synced/` z synchronizowanymi skillami konta),
+- `.claude/skills/`: skille lokalne dla konkretnego repozytorium,
+- `~/.agents/skills/`: wspólny katalog skilli widziany przez wiele narzędzi (m.in. Claude, Antigravity i CLI `npx skills`).
+
+Jak sprawdzić i przeładować skille w trakcie pracy:
+- Wpisz `/` w oknie czatu Claude Code, aby otworzyć menu komend i zobaczyć dostępne skille (`/nazwa-skilla`).
+- Po dodaniu lub edycji plików `SKILL.md` wpisz `/reload-skills`, żeby przeładować listę bez restartu sesji.
+- Jeśli skill nie pojawia się w menu albo nie uruchamia się automatycznie, uruchom `/skill-doctor` do diagnostyki konfiguracji.
+- Jeśli chcesz w sekundę wylistować wszystkie skille zainstalowane na dysku (również zsynchronizowane i współdzielone), wykonaj w terminalu:
+
+```bash
+find ~/.claude/skills ~/.agents/skills -maxdepth 4 -name "SKILL.md" 2>/dev/null | sort
+```
+
+### 2.3. Skille jakościowe i deweloperskie
+
+Nowe skille społeczności można wyszukiwać i instalować z terminala przez `find-skills` (np. `npx skills find`). Najbardziej przydatny zestaw startowy:
 
 | Skill lub narzędzie | Jak działa w praktyce |
 | :--- | :--- |
@@ -41,13 +85,13 @@ Claude Code i Google Antigravity łączą mocne modele chmurowe z bezpośrednim 
 | `modern-web-guidance` i `web-design-guidelines` | Aktualne wzorce HTML, CSS i JS (natywny `dialog`, `popover`, Container Queries, View Transitions, tryb ciemny, dostępność WCAG), dzięki którym agent nie powiela przestarzałych rozwiązań z danych treningowych. |
 | `image-to-code` i `auditkit` | Przerabianie makiety lub zrzutu ekranu na działający kod oraz szybki przegląd jakości i bezpieczeństwa repozytorium. |
 
-Przykładowy łańcuch pracy nad nową stroną lub aplikacją webową w wariancie chmurowym:
+Przykładowy łańcuch pracy nad nową stroną lub aplikacją webową:
 1. `modern-web-guidance` sprawdza aktualne standardy HTML/CSS przed napisaniem kodu.
 2. `design-taste-frontend` (`tasteskill 2.5.1`) pilnuje układu, typografii i unikania szablonów AI.
 3. `agent-browser` lub `playwright-cli` otwiera działającą aplikację w przeglądarce, sprawdza konsolę i robi zrzuty ekranu.
 4. `humanizer` / `no-ai-slop` oczyszcza treść dokumentacji i opisów na stronie przed publikacją.
 
-### 2.2. Skille naukowe i badawcze (Antigravity)
+### 2.4. Skille naukowe i badawcze (Antigravity)
 
 W Antigravity działają wbudowane pluginy `scientific-literature` oraz `science-overview`. Przydają się przy pracach inżynierskich, magisterskich, przeglądach literatury i projektach badawczych koła.
 
@@ -59,7 +103,7 @@ Przy pisaniu prac dyplomowych najwięcej czasu oszczędzają dwa zestawy z inter
 
 Dla projektów historycznych i lingwistycznych dostępny jest również skill `predictingthepast` (modele Aeneas i Ithaca do analizy i datowania tekstów starożytnych).
 
-### 2.3. Pakiet SEO/GEO i dokumenty biurowe w Claude
+### 2.5. Pakiet SEO/GEO i dokumenty biurowe w Claude
 
 W lokalnym katalogu skilli Claude (`~/.claude/skills/` oraz `~/.claude/agents/`) znajduje się blisko 30 skilli i definicji subagentów do SEO oraz GEO (*Generative Engine Optimization*, czyli optymalizacji treści pod wyszukiwarki oparte o LLM). Przy projektach webowych i portalu koła przydają się m.in.:
 - `seo-audit` i `seo-technical` (indeksowanie, nagłówki, błędy crawl, wydajność),
@@ -69,19 +113,26 @@ W lokalnym katalogu skilli Claude (`~/.claude/skills/` oraz `~/.claude/agents/`)
 
 Obok nich działają skille do generowania i obróbki dokumentów oraz badań: `pdf`, `docx`, `pptx`, `xlsx`, `deep-research` i `chrome-browser`.
 
-### 2.4. Konektory MCP do audio, wideo i grafiki
+### 2.6. Konektory MCP: multimedia, kod i własne narzędzia
 
-Protokół MCP pozwala połączyć agenta z aplikacjami kreatywnymi i multimedialnymi, co otwiera ciekawe tematy projektów w kole.
+Protokół MCP pozwala połączyć agenta z aplikacjami kreatywnymi, deweloperskimi i lokalnymi usługami. Poniżej zestaw ciekawszych konektorów wartych przetestowania w kole:
 
 | Konektor MCP | Zastosowanie |
 | :--- | :--- |
+| `davinci.ai` MCP (`https://mcp.davinci.ai/mcp`) | Zdalny serwer MCP platformy DaVinci AI agregującej 50-80 modeli kreatywnych (m.in. Flux, Kling, Veo, muzyka, lektor). Pozwala generować obrazy, wideo i audio prosto z czatu (Claude, Claude Code, Codex), bez ręcznego skakania po kartach przeglądarki. Do masowych potoków wsadowych platforma udostępnia też klasyczne API. |
+| DaVinci Resolve Studio MCP | Lokalny serwer MCP podpinany do programu montażowego DaVinci Resolve Studio (wymaga wersji Studio 18+ i włączenia *External scripting -> Local*). Pozwala agentowi tworzyć projekty, importować media do Media Pool, ciąć ciszę, układać klipy na osi czasu i dodawać znaczniki. |
 | Voice Studio MCP (`voicestudio`) | Lokalny serwer MCP do syntezy mowy, nagrywania lektora, podcastów i materiałów dydaktycznych. Bardzo dobry temat na autorski projekt studencki (S6 lub Projekt 11), łączący lokalny silnik TTS z własnym serwerem MCP. |
-| ElevenLabs MCP | Chmurowa synteza mowy, klonowanie barwy głosu i generowanie efektów dźwiękowych bezpośrednio z narzędzi agenta. |
-| DaVinci Resolve MCP | Automatyzacja montażu wideo: cięcie klipów, układanie osi czasu, dodawanie napisów i znaczników bez ręcznego klikania powtarzalnych sekwencji. |
-| ComfyUI MCP | Uruchamianie lokalnych grafów generowania obrazu i wideo (Flux, SDXL, Wan) na własnym GPU wprost z workflow agenta. |
-| Pinokio i Gepeto | Instalacja, uruchamianie i pakowanie lokalnych aplikacji AI (ComfyUI, TTS, narzędzia audio/wideo) jako 1-klikowych launcherów. |
+| ElevenLabs MCP | Chmurowa synteza mowy, klonowanie barwy głosu i generowanie efektów dźwiękowych bezpośrednio z narzędzi agenta (dostępny wariant lokalny i hostowany przez OAuth). |
+| ComfyUI MCP (`comfy-mcp`) | Sterowanie lokalnym ComfyUI: odczyt zainstalowanych nodów i modeli, uruchamianie grafów generowania obrazu i wideo (Flux, SDXL, Wan) na własnym GPU wprost z zadania agenta. |
+| Context7 MCP i GitHub MCP | Pierwszy pobiera aktualną, wersjonowaną dokumentację bibliotek (koniec z halucynacjami przestarzałych API), drugi obsługuje Issues, Pull Requesty i przegląd kodu na GitHubie. |
+| Pinokio i Gepeto | Instalacja, uruchamianie i pakowanie lokalnych aplikacji AI (ComfyUI, TTS, narzędzia audio i wideo) jako 1-klikowych launcherów. |
 
-Przykładowy wpis konfigurujący lokalny serwer MCP (np. w konfiguracji Claude lub Zoo Code):
+Przykładowy potok multimedialny łączący kilka serwerów MCP w jednej sesji:
+1. Agent pisze krótki scenariusz i generuje ścieżkę lektorską przez lokalny Voice Studio MCP lub ElevenLabs MCP.
+2. Do ujęć B-roll i grafik wywołuje `davinci.ai` MCP (chmurowo) albo `comfy-mcp` (lokalnie na własnym GPU).
+3. Na końcu przez DaVinci Resolve Studio MCP wrzuca wygenerowane pliki do Media Pool, składa wstępną oś czasu i ustawia znaczniki do ręcznego dopracowania.
+
+Przykładowy wpis konfigurujący lokalny serwer MCP (np. w konfiguracji Claude, Antigravity lub Zoo Code):
 
 ```json
 {
@@ -96,7 +147,7 @@ Przykładowy wpis konfigurujący lokalny serwer MCP (np. w konfiguracji Claude l
 
 ## 3. Wariant lokalny: Zoo Code w Visual Studio Code
 
-Jeśli chcesz pracować w pełni lokalnie (prywatność kodu, brak opłat za tokeny, własne GPU przez Ollamę, vLLM albo LM Studio) lub swobodnie łączyć modele lokalne z chmurowymi bez przywiązania do jednego dostawcy, zainstaluj w Visual Studio Code rozszerzenie **Zoo Code** (`ZooCodeOrganization.zoo-code`).
+Jeśli chcesz pracować w pełni lokalnie (prywatność kodu, brak opłat za tokeny, własne GPU przez Ollamę, vLLM albo LM Studio) lub swobodnie łączyć modele lokalne z chmurowymi bez przywiązania do jednego dostawcy, zainstaluj w Visual Studio Code rozszerzenie Zoo Code (`ZooCodeOrganization.zoo-code`).
 
 Zoo Code to aktywnie rozwijana przez społeczność kontynuacja (fork starszego projektu Roo Code / Cline), rozbudowana o mechanizmy kluczowe przy dłuższych, autonomicznych sesjach pracy.
 
@@ -135,7 +186,7 @@ Do tego dochodzi natywne wsparcie serwerów MCP, kontrola granic dostępu w proj
 3. Opcjonalnie włącz indeksowanie kodu (Semble + lokalny kontener Qdrant w Dockerze) dla większych repozytoriów.
 4. Na dolnym pasku przełącz tryb na `Orchestrator` i podaj konkretny cel z warunkiem odbioru, np. "Dodaj endpoint `/health`, dopisz `healthcheck` w `compose.yaml`, uruchom `pytest` i wypisz wynik".
 
-## 4. Pliki sterujące agentami (`AGENTS.md`, `CLAUDE.md`, reguły Zoo Code, `SKILL.md`)
+## 4. Pliki sterujące agentami (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, reguły Zoo Code, `SKILL.md`)
 
 Zamiast powtarzać te same zasady w każdym prompcie, zapisz je w repozytorium Git. Agent wczyta je sam przy starcie sesji.
 
@@ -223,4 +274,4 @@ Takie narzędzie możesz podpiąć jednocześnie do Claude Code, Antigravity i Z
 
 1. Zainstaluj Zoo Code (`ZooCodeOrganization.zoo-code`) w VS Code, podepnij lokalną Ollamę lub API i sprawdź tryb `Orchestrator` na jednym zadaniu w swoim projekcie.
 2. Dodaj w repozytorium krótki plik `AGENTS.md` z komendami testów i zasadami bezpieczeństwa.
-3. W wariancie chmurowym (Claude Code lub Antigravity) przetestuj skille jakościowe (`design-taste-frontend`, `humanizer`, `modern-web-guidance`, `playwright-cli`), pakiet naukowy (`literature-search-arxiv`, `citation-checker`) oraz zbuduj prosty konektor MCP (np. pod homelab, Voice Studio albo ComfyUI).
+3. W wariancie chmurowym (Google Antigravity z modelem `Orchestrator` lub Claude Code z `/reload-skills` i `/skill-doctor`) przetestuj skille jakościowe (`design-taste-frontend`, `humanizer`, `modern-web-guidance`, `playwright-cli`), pakiet naukowy (`literature-search-arxiv`, `citation-checker`) oraz konektory MCP (`davinci.ai`, DaVinci Resolve Studio, Voice Studio, ComfyUI, Context7).
