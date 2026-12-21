@@ -28,7 +28,7 @@ Wszystkie materiały dydaktyczne w tej Bazie Wiedzy są bezpośrednio powiązane
 | **[`architektura-proxmox`](https://github.com/wskz-devops-lab/architektura-proxmox)** | **Track A (Projekty 1, 7):** Klaster Proxmox VE, KVM, kontenery LXC (`nesting=1`), ZFS/Ceph, SDN, GPU Passthrough, Ansible/Terraform oraz portal VDI. | Dla członków koła |
 | **[`architektura-vdi-opennebula`](https://github.com/wskz-devops-lab/architektura-vdi-opennebula)** | **Track B (Projekt 6):** Suwerenna chmura IaaS OpenNebula na AlmaLinux 9, klonowanie Copy-on-Write (< 2 s), sieci VXLAN, sprawdzarka zadań Ansible. | Dla członków koła |
 | **[`klaster-gpu-ai`](https://github.com/wskz-devops-lab/klaster-gpu-ai)** | **Projekty 11, 12:** Lokalny serwer AI (Ollama, Open WebUI, RAG) oraz rozproszona brama Campus AI Gateway (LiteLLM, vLLM, klaster Exo). | Dla członków koła |
-| **[`pakiet-red-teaming`](https://github.com/wskz-devops-lab/pakiet-red-teaming)** | **Projekt 16:** Zautomatyzowany audyt bezpieczeństwa infrastruktury wirtualizacji (`security_redteam_audit.py`) w 5 filarach ochrony. | Dla członków koła |
+| **[`pakiet-red-teaming`](https://github.com/wskz-devops-lab/pakiet-red-teaming)** | **Projekt 16:** Platforma **SecOps AI Agent v2** (konsola TUI, zawór PolicyEngine, kaskada Kali Web/Enterprise, mapowanie NIS2/OWASP/CIS/ISO/PCI-DSS, lokalny LLM) oraz audyt 5 filarów izolacji Proxmox/VDI. | Publiczne |
 
 ---
 
@@ -51,10 +51,12 @@ graph LR
    * **[Katalog Projektów (1–17)](./projekty/katalog-projektow-1-16.md):** Przegląd wszystkich ścieżek projektowych wraz z opisem zadań, narzędzi i oczekiwanego efektu końcowego.
    * Szczegółowe opracowania wdrożeniowe: **Projekty 1–9, 11–12 oraz 16–17** (w menu bocznym po lewej stronie).
 3. **Poradniki i Przewodniki Praktyczne:**
+   * **[Najczęstsze Problemy Studentów (Troubleshooting)](./przewodnik/rozwiazywanie-problemow-studentow.md):** Rozwiązania realnych błędów z projektów studenckich — brak miejsca na `/var` w Dockerze (`data-root`), bezpieczne porty i `healthcheck` w `compose.yaml`, idempotentne Ansible (`docker_compose_v2`) oraz higiena pracy z GitHubem i Pull Requestami.
+   * **[Tutorial Argo CD, Helm i GitOps na `k3d`](./przewodnik/gitops-argo-cd-k3d.md):** Praktyczny kurs od czystego laptopa (CachyOS / Fedora / Ubuntu / WSL2) do 3-węzłowego klastra `k3d`, Argo CD, aplikacji Helm/OCI (`gitea`, `ghost`, `voting-app`) i Traefik Ingressa.
    * **[Wirtualizacja Ręczna (Proxmox VE i OpenNebula)](./przewodnik/reczna-wirtualizacja-proxmox-i-opennebula.md):** Tworzenie kontenerów LXC/Podman, maszyn KVM, obrazów Golden Image i klonów dowiązanych (**Linked Clones / Copy-on-Write**).
    * **[Praktyczna Automatyzacja (Ansible i Terraform)](./przewodnik/automatyzacja-ansible-i-terraform.md):** Zwalczanie dryfu konfiguracyjnego, architektura 4-warstwowa IaC i automatyczna weryfikacja środowisk.
    * **[Klastry, Kworum i Pamięć Masowa](./przewodnik/architektura-klastrow-i-pamieci-masowej.md):** Corosync, ochrona przed split-brain, Ceph HCI vs ZFS ARC, sieci SDN (VLAN/VXLAN) oraz Rolling Upgrade.
    * **[Akceleracja AI i GPU Passthrough](./przewodnik/akceleracja-ai-i-gpu-passthrough.md):** VFIO, grupy IOMMU, przekazywanie GPU do maszyn wirtualnych z Ollama/vLLM oraz dynamiczne współdzielenie GPU między AI a VDI.
-   * **[Bezpieczeństwo Wirtualizacji i Red Teaming](./przewodnik/bezpieczenstwo-wirtualizacji-i-red-teaming.md):** Izolacja przestrzeni nazw (User Namespaces), limity `cgroups v2`, hardening API i higiena danych RODO.
+   * **[Bezpieczeństwo Wirtualizacji, Red Teaming i SecOps AI v2](./przewodnik/bezpieczenstwo-wirtualizacji-i-red-teaming.md):** 5 filarów izolacji hiperwizora oraz platforma **SecOps AI Agent v2** (PolicyEngine, kaskada Kali Web/Enterprise, NIS2/OWASP/CIS/ISO/PCI-DSS, lokalny LLM).
    * **[Integracja Komunikatora (Zulip + GitHub)](./przewodnik/integracja-zulip-github.md):** Konfiguracja powiadomień o commitach, Pull Requestach i statusach potoków CI/CD w wątkach na Zulipie.
    * **[Poradnik Technologii DevOps](./przewodnik/poradnik-devops-lab.md):** Kompleksowe kompendium omawiające od podstaw architekturę Linuksa, sieci, kontenerów i narzędzi automatyzacji.

@@ -149,6 +149,12 @@ Skopiujcie całą wyświetloną linię (zaczyna się od `ssh-ed25519 ...`). Kluc
    git clone git@github.com:wskz-devops-lab/projekt-temat-twojlogin.git
    cd projekt-temat-twojlogin
    ```
+
+!!! tip "Dobre praktyki na start i najczęstsze pułapki"
+    - **Odpowiadaj w Issues przez przeglądarkę (nie przez e-mail)** — odpowiedź mailowa potrafi wkleić w publiczny wątek tokeny powiadomień GitHuba (`email_token`).
+    - **Przed każdym `git commit` sprawdzaj `git diff`** — unikniesz przypadkowo wklejonych komend (`EOFcat <<'EOF'`) i zdublowanych sekcji w `README.md` czy `.gitignore`.
+    - **Pracuj przez branch i Pull Request** — ułatwia to code review bezpośrednio w kodzie.
+    - Więcej rozwiązań realnych problemów (m.in. przepełnione `/var` w Dockerze, bezpieczne porty w `compose.yaml`, idempotentne Ansible) znajdziesz w poradniku **[Najczęstsze Problemy Studentów](../przewodnik/rozwiazywanie-problemow-studentow.md)**.
 5. **Typowy obieg pracy** w projekcie (zalecamy pracę z gałęzią roboczą `dev` lub `feat/...` opisaną w [Przewodniku Członka Koła](https://github.com/wskz-devops-lab/.github/blob/main/INSTRUKCJA_DLA_STUDENTOW.md)):
 
    ```bash

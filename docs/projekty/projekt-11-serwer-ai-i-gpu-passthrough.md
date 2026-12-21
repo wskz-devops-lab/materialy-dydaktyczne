@@ -86,16 +86,43 @@ python3 -m vllm.entrypoints.openai.api_server \
   --max-model-len 8192
 ```
 
-### Krok 4 — Uruchomienie Interfejsu Open WebUI w Kontenerze
-```bash
-docker run -d -p 8080:8080 \
-  -e OPENAI_API_BASE_URL="http://127.0.0.1:8000/v1" \
-  -v open-webui:/app/backend/data \
-  --name open-webui \
-  --restart always \
-  ghcr.io/open-webui/open-webui:main
+### Krok 4 — Bezpieczne uruchomienie Ollama + Open WebUI przez Docker Compose
+
+Zamiast surowego `docker run` z tagiem `:main` i otwartym portem `11434`, zalecamy deklaratywny `compose.yaml` z przypiętymi wersjami obrazów, `healthcheck` oraz bindowaniem portu Ollamy wyłącznie do `127.0.0.1` (Ollama nie posiada własnego uwierzytelniania, a Open WebUI łączy się z nią po wewnętrznej sieci Dockera):
+
+```yaml
+services:
+  ollama:
+    image: ollama/ollama:0.5.7
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ../volumes/ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.5.10
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ../volumes/open-webui:/app/backend/data
+    restart: unless-stopped
 ```
-Interfejs staje się dostępny w przeglądarce pod adresem: `http://<IP_MASZYNY>:8080`.
+
+!!! warning "Mała partycja `/var` a obrazy AI i wagi modeli"
+    Jeśli na serwerze Linux (np. Debian) partycja `/var` ma tylko 10–15 GB, obrazy Dockera szybko ją zapełnią. Przestaw `data-root` w `/etc/docker/daemon.json` na większą partycję oraz dopisz katalog `volumes/` do `.gitignore` — pełna instrukcja znajduje się w poradniku **[Najczęstsze Problemy Studentów](../przewodnik/rozwiazywanie-problemow-studentow.md)**.
+
+Interfejs Open WebUI staje się dostępny w przeglądarce pod adresem: `http://127.0.0.1:8080` (lub zdalnie bezpiecznie przez tunel SSH / WireGuard / Reverse Proxy z HTTPS).
 
 ### Krok 5 — Współdzielenie GPU i Dynamiczne Zwalnianie (Preemption)
 Gdy w pracowni ruszają zajęcia wymagające akceleracji 3D (VDI), karta GPU nie może być zablokowana przez proces AI:
