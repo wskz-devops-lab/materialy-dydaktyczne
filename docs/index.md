@@ -60,3 +60,5 @@ graph LR
    * **[Bezpieczeństwo Wirtualizacji, Red Teaming i SecOps AI v2](./przewodnik/bezpieczenstwo-wirtualizacji-i-red-teaming.md):** 5 filarów izolacji hiperwizora oraz platforma **SecOps AI Agent v2** (PolicyEngine, kaskada Kali Web/Enterprise, NIS2/OWASP/CIS/ISO/PCI-DSS, lokalny LLM).
    * **[Integracja Komunikatora (Zulip + GitHub)](./przewodnik/integracja-zulip-github.md):** Konfiguracja powiadomień o commitach, Pull Requestach i statusach potoków CI/CD w wątkach na Zulipie.
    * **[Poradnik Technologii DevOps](./przewodnik/poradnik-devops-lab.md):** Kompleksowe kompendium omawiające od podstaw architekturę Linuksa, sieci, kontenerów i narzędzi automatyzacji.
+4. **Dodatkowo — Warsztat Inżyniera AI:**
+   * **[Skille, Orkiestracja, MCP i Pliki Sterujące](./przewodnik/ai-skille-orkiestracja-i-mcp.md):** Wariant chmurowy (Claude Code, Antigravity, skille jakościowe, naukowe arXiv/citation-checker, SEO/GEO, konektory Voice Studio / DaVinci / ElevenLabs / ComfyUI), wariant lokalny (**Roo Code Orchestrator** w VS Code + Ollama) oraz wzorce `AGENTS.md` / `CLAUDE.md` / `SKILL.md`.

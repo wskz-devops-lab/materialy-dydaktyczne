@@ -82,3 +82,5 @@ nav:
       - Bezpieczeństwo Wirtualizacji, Red Teaming i SecOps AI v2: przewodnik/bezpieczenstwo-wirtualizacji-i-red-teaming.md
       - Integracja Zulip z GitHubem: przewodnik/integracja-zulip-github.md
       - Poradnik Technologii DevOps: przewodnik/poradnik-devops-lab.md
+  - Warsztat AI & Skille:
+      - Skille, Orkiestracja, MCP i AGENTS.md: przewodnik/ai-skille-orkiestracja-i-mcp.md
