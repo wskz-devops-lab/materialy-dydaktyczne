@@ -87,13 +87,16 @@ Każdy student otrzymuje wirtualny token API i konfiguruje wtyczkę `Continue.de
 }
 ```
 
-### Krok 4 — Eksperyment: Łączenie Pamięci VRAM po Sieci LAN (Exo)
+### Krok 4 — Eksperyment: Łączenie Pamięci VRAM po Sieci LAN (Exo / llama.cpp RPC)
 Dla modeli 70B uruchamiamy framework Exo:
 ```bash
 # Na każdym węźle w labie:
 exo --inference-engine tinygrad
 ```
 Węzły łączą się automatycznie przez sieć LAN, tworząc wirtualną pulę ~68 GB VRAM, umożliwiając uruchomienie modelu `llama-3.3-70b` rozproszonego na 5 kartach graficznych.
+
+!!! tip "Gotowe, zmierzone wdrożenie referencyjne na `llama.cpp` RPC (modele 35B–122B, kontekst 256k)"
+    Szczegółową instrukcję budowy i strojenia klastra RPC na wielu układach graficznych i komputerach (wraz z pomiarami łączy 1 Gb/s kontra Thunderbolt 10 Gb/s, korektą zegarów kart, analizą wąskich gardeł i monitoringiem postępu w `/slots`) znajdziesz w osobnym opracowaniu: **[Klaster RPC dla lokalnego modelu językowego (llama.cpp)](../przewodnik/klaster-dla-lokalnego-modelu-rpc.md)** oraz w **[tutorialu PDF do pobrania](../pliki/klaster-llm.pdf)**.
 
 ---
 

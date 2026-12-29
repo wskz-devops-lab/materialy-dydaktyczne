@@ -78,6 +78,7 @@ nav:
       - Wirtualizacja Ręczna (Proxmox i OpenNebula): przewodnik/reczna-wirtualizacja-proxmox-i-opennebula.md
       - Praktyczna Automatyzacja (Ansible i Terraform): przewodnik/automatyzacja-ansible-i-terraform.md
       - Klastry, Pamięć Masowa i SDN: przewodnik/architektura-klastrow-i-pamieci-masowej.md
+      - Klaster RPC dla lokalnego modelu (llama.cpp): przewodnik/klaster-dla-lokalnego-modelu-rpc.md
       - Akceleracja AI i GPU Passthrough: przewodnik/akceleracja-ai-i-gpu-passthrough.md
       - Bezpieczeństwo Wirtualizacji, Red Teaming i SecOps AI v2: przewodnik/bezpieczenstwo-wirtualizacji-i-red-teaming.md
       - Integracja Zulip z GitHubem: przewodnik/integracja-zulip-github.md
